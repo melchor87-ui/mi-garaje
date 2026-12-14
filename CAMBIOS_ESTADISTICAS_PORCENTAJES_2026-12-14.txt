@@ -1,0 +1,11 @@
+ESTADISTICAS Y PORCENTAJES - 14/12/2026
+
+Se amplía el apartado existente «Resumen de gastos» con un bloque de porcentajes y distribución:
+- Reparto porcentual del gasto por vehículo.
+- Reparto porcentual por categoría.
+- Evolución porcentual mensual, en orden cronológico.
+- Reparto porcentual anual, en orden cronológico.
+- Los gráficos respetan los filtros existentes de vehículo, año y mes.
+- Se muestra importe en euros y porcentaje sobre el total filtrado.
+
+Los cálculos utilizan el libro de gastos unificado existente (expenseLedger), que evita contar dos veces facturas enlazadas de neumáticos y otros importes. No se crean registros nuevos ni se modifica el almacenamiento de los datos. Se mantiene la navegación y el resto de informes existentes.

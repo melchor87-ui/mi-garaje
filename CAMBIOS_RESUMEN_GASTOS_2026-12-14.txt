@@ -1,0 +1,12 @@
+CAMBIOS - RESUMEN DE GASTOS
+
+- El antiguo acceso "Gastos generales" pasa a llamarse "Resumen de gastos".
+- Se elimina del resumen la opción de crear un gasto manual nuevo.
+- El resumen reúne importes ya guardados en repostajes, mantenimientos, ITV, seguros, neumáticos, otros gastos existentes, averías, baterías, accidentes, piezas de desgaste y multas.
+- Se añaden filtros independientes por vehículo, año y mes. Sin filtros se muestra toda la flota.
+- Cada categoría permite abrir sus registros originales; los otros gastos existentes tienen una vista propia de consulta.
+- Se evita contar dos veces el mismo registro de neumáticos enlazado.
+- No se migran, borran ni reescriben los datos del usuario. El resumen calcula los importes al vuelo.
+- Se actualiza la versión de caché de la PWA para que descargue los nuevos archivos.
+
+IMPORTANTE: antes de sustituir archivos en GitHub, conserva una copia de seguridad de Mi Garaje. Los datos se guardan en el navegador/dispositivo y no forman parte de este ZIP.
