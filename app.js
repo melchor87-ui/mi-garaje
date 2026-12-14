@@ -92,7 +92,13 @@ function syncVehicleItv(vehicleId,clearIfEmpty=false){
 function toast(t){let x=$("#toast");x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2600)}
 function head(k,t,d,btn=""){return `<div class="head"><div><div class="eyebrow">${k}</div><h1>${t}</h1><p>${d}</p></div>${btn}</div>`}
 function go(view,fromPop=false){if(!fromPop){navStack.push({view:current,detail:detailState});history.pushState({miGaraje:true,view,detail:null},"");}detailState=null;current=view;$("#crumb").textContent=names[view];$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#sidebar").classList.remove("open");render()}
-function showDetail(k,id){const r=(db[k]||[]).find(x=>x.id===id);if(!r)return;navStack.push({view:current,detail:detailState});history.pushState({miGaraje:true,view:current,detail:{k,id}},"");detailState={k,id};renderDetail(k,r)}
+function resetDetailScroll(){
+ // Reinicia el desplazamiento del documento y del contenedor principal.
+ window.scrollTo(0,0);
+ const content=$("#view");if(content)content.scrollTop=0;
+ const main=$(".main");if(main)main.scrollTop=0;
+}
+function showDetail(k,id){const r=(db[k]||[]).find(x=>x.id===id);if(!r)return;navStack.push({view:current,detail:detailState});history.pushState({miGaraje:true,view:current,detail:{k,id}},"");detailState={k,id};renderDetail(k,r);requestAnimationFrame(resetDetailScroll)}
 if(!history.state?.miGaraje){history.replaceState({miGaraje:true,view:"inicio"},"");}
 window.addEventListener("popstate",()=>{if(detailState){detailState=null;const prev=navStack.pop();if(prev){current=prev.view;detailState=prev.detail||null;}render();return;}if(current!=="inicio"){const prev=navStack.pop();current=prev?.view||"inicio";detailState=prev?.detail||null;render();return;}/* En portada, Atrás permite salir de la aplicación. */});
 function render(){if(detailState){const r=(db[detailState.k]||[]).find(x=>x.id===detailState.id);if(r)return renderDetail(detailState.k,r);detailState=null;}if(current==="inicio")return home();if(current==="vehiculos")return vehiclesView();if(current==="calendario")return calendarView();if(current==="informes")return reportsView();if(current==="copias")return backupsView();if(current==="importar")return importView();if(current==="ajustes")return settingsView();return recordsView(current)}
@@ -137,14 +143,14 @@ function recordCard(k,r){
  let linkedVehicle=vehicle(r.vehicleId),v=linkedVehicle?vname(r.vehicleId):"",date=r.date||r.inspectionDate||"";
  let title={mantenimientos:r.category||"Mantenimiento",repostajes:"Repostaje",itv:"Inspección ITV",seguros:r.company||"Seguro",neumaticos:(r.brand||"Neumáticos")+" "+(r.model||""),gastos:r.category||"Gasto",baterias:(r.brand||"Batería")+" "+(r.model||""),averias:"Avería",accidentes:"Accidente",desgaste:r.component||"Pieza de desgaste"}[k]||"Registro";
  let details=[];
- if(r.km!==undefined&&r.km!=="")details.push(`<span class="record-chip blue">📍 ${fmt(r.km)} km</span>`);
+ if(k!=="itv"&&r.km!==undefined&&r.km!=="")details.push(`<span class="record-chip blue">📍 ${fmt(r.km)} km</span>`);
  if(r.liters)details.push(`<span class="record-chip blue">${fmt(r.liters)} L</span>`);
  if(r.amount)details.push(`<span class="record-chip amber">${eur(r.amount)}</span>`);
  if(r.partsCost||r.laborCost)details.push(`<span class="record-chip amber">Total ${eur((+r.partsCost||0)+(+r.laborCost||0))}</span>`);
  if(r.cost)details.push(`<span class="record-chip amber">${eur(r.cost)}</span>`);
  if(k==="desgaste"&&r.price)details.push(`<span class="record-chip amber">${eur(r.price)}</span>`);
  if(k==="desgaste"&&r.brand)details.push(`<span>${esc(r.brand)}${r.model?" · "+esc(r.model):""}</span>`);
- if(r.expiryDate)details.push(`<span class="record-chip ${days(r.expiryDate)<0?"red":days(r.expiryDate)<=30?"amber":"green"}">Vence ${esc(r.expiryDate)}</span>`);
+ if(k!=="itv"&&r.expiryDate)details.push(`<span class="record-chip ${days(r.expiryDate)<0?"red":days(r.expiryDate)<=30?"amber":"green"}">Vence ${esc(r.expiryDate)}</span>`);
  if(k==="itv"&&r.reportNo)details.push(`<span>Informe ${esc(r.reportNo)}</span>`);
  if(k==="itv"&&r.station)details.push(`<span>Estación ${esc(r.station)}</span>`);
  if(k==="itv"&&r.defectRating)details.push(`<span class="record-chip ${/grave|muy grave/i.test(r.defectRating)?"red":"amber"}">Defectos: ${esc(r.defectRating)}</span>`);
@@ -839,7 +845,7 @@ return await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>
 function vehicleHistory(id){
  let v=vehicle(id);if(!v)return;let records=Object.keys(schemas).filter(k=>k!=="vehiculos").flatMap(k=>(db[k]||[]).filter(r=>r.vehicleId===id).map(r=>({k,r})));
  $("#view").innerHTML=head("FICHA DEL VEHÍCULO",esc(v.make+" "+v.model),esc(v.plate||"Sin matrícula")+" · "+fmt(v.mileage)+" km",`<button class="btn ghost" id="backVehicles">← Volver</button>`)+`<div class="panel"><div class="vehicle-data">${[["Matrícula",v.plate],["Año",v.year],["Combustible",v.fuel],["Motor",v.version],["Color",v.color],["Kilómetros",fmt(v.mileage)+" km"]].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1]||"—")}</b></div>`).join("")}</div></div><div class="panel"><h3>Historial completo</h3><div class="item-list" style="margin-top:12px">${records.length?records.sort((a,b)=>(b.r.date||b.r.inspectionDate||"").localeCompare(a.r.date||a.r.inspectionDate||"")).map(x=>recordCard(x.k,x.r)).join(""):empty("▤","Sin historial","Todavía no hay registros asociados a este vehículo.")}</div></div>`;
- $("#backVehicles").onclick=()=>go("vehiculos");bind();
+ $("#backVehicles").onclick=()=>go("vehiculos");bind();requestAnimationFrame(resetDetailScroll);
 }
 function expenseTotals(vehicleId=null){
  const sum=(arr,fn)=>arr.reduce((a,r)=>a+(Number(fn(r))||0),0);
