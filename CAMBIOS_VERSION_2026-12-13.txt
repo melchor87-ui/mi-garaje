@@ -1,0 +1,14 @@
+Mi Garaje — cambios agrupados 13/12/2026
+
+1. Importador universal JSON desde Ajustes, con vista previa editable, detección de duplicados, vinculación por matrícula/bastidor, confirmación antes de guardar y adición sin reemplazar datos existentes. Admite el formato de póliza `mi_garaje_importacion`.
+2. Navegación interna con historial para regresar a la pantalla anterior y volver a portada.
+3. Tarjetas ITV visuales y fichas completas de detalle para vehículos y registros.
+4. Resumen de edad acumulada y rankings de edad, potencia, cilindrada, kilometraje y costes. Coste de combustible por km y estimaciones de 300 km/semana y 1.200 km/mes.
+5. Indicador de estado ITV en tarjetas de vehículos.
+6. Botón «Próximo evento» en calendario; al saltar a una fecha muestra todos los eventos de ese día.
+7. Zona reservada para la fotografía del vehículo, con ajuste sin deformación y diseño adaptable.
+8. Histórico de consumo por vehículo: últimos repostajes, medias mensuales, trimestrales, semestrales, anuales y total.
+9. Miniatura, matrícula y modelo del vehículo asociado en todas las tarjetas de registros; datos destacados mediante colores según su importancia.
+10. Tarjetas de vehículos y registros completas pulsables para abrir su ficha o detalle. Se eliminan los botones «Ver ficha» redundantes; los controles internos conservan su acción independiente.
+
+La estructura de almacenamiento local IndexedDB y su clave existentes se mantienen sin cambios. No se ejecuta ninguna migración destructiva ni se borra información.

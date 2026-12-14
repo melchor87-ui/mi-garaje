@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Mi Garaje: gestión completa de vehículos">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css"><title>Mi Garaje</title>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo" id="appLogo"><img src="./icons/icon-192.png" alt="Mi Garaje" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div><div><b>Mi Garaje</b><small>Tu garaje, bajo control</small></div></div>
+ <div class="side-scroll">
+  <div class="nav-caption">Principal</div>
+  <button class="nav active" data-view="inicio">⌂ <span>Resumen</span></button>
+  <button class="nav" data-view="vehiculos">🚘 <span>Mi garaje</span></button>
+  <div class="nav-caption">Vehículos y control</div>
+  <button class="nav" data-view="mantenimientos">🔧 <span>Mantenimientos</span></button>
+  <button class="nav" data-view="repostajes">⛽ <span>Repostajes</span></button>
+  <button class="nav" data-view="itv">✓ <span>ITV</span></button>
+  <button class="nav" data-view="seguros">🛡 <span>Seguros</span></button>
+  <button class="nav" data-view="multas">🚨 <span>Multas</span></button>
+  <button class="nav" data-view="neumaticos">◉ <span>Neumáticos</span></button>
+  <button class="nav" data-view="baterias">▰ <span>Baterías</span></button>
+  <button class="nav" data-view="desgaste">⚙ <span>Piezas de desgaste</span></button>
+  <button class="nav" data-view="averias">⚠ <span>Averías</span></button>
+  <button class="nav" data-view="gastos">€ <span>Gastos generales</span></button>
+  <button class="nav" data-view="accidentes">✚ <span>Accidentes</span></button>
+  <div class="nav-caption">Organización</div>
+  <button class="nav" data-view="calendario">▦ <span>Calendario y avisos</span></button>
+  <button class="nav" data-view="informes">▤ <span>Informes y rankings</span></button>
+  <button class="nav" data-view="importar">⇧ <span>Importar datos</span></button>
+  <button class="nav" data-view="copias">☁ <span>Copias de seguridad</span></button>
+  <button class="nav" data-view="ajustes">⚙ <span>Ajustes</span></button>
+ </div>
+ <div class="side-foot"><i></i><span id="saveStatus">Guardado en este dispositivo</span></div>
+</aside>
+<main class="main">
+ <header class="topbar"><button class="hamb" id="hamb">☰</button><div class="crumb">MI GARAJE <b>/</b> <strong id="crumb">Resumen</strong></div><div class="topright"><span class="online"><i></i> Modo local</span></div></header>
+ <section class="content" id="view"></section>
+ <footer>Mi Garaje · Aplicación local · Haz copias de seguridad periódicas</footer>
+</main>
+</div>
+<dialog id="recordDialog"><form id="recordForm"><div class="modal-head"><div><small id="formKicker">MI GARAJE</small><h2 id="formTitle">Nuevo registro</h2></div><button type="button" class="x" id="closeModal">×</button></div><div id="formFields" class="form-grid"></div><div class="modal-actions"><button type="button" class="btn ghost" id="cancelModal">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div></form></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div id="toast" class="toast"></div>
+<script src="./app.js"></script>
+</body></html>

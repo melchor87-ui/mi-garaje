@@ -1,0 +1,17 @@
+Mi Garaje — correcciones agrupadas 14/12/2026
+
+1. El importador universal JSON queda en una opción propia y visible del menú lateral: «Importar datos», no escondido en Ajustes.
+2. El importador conserva la vista previa editable, detección de duplicados, asociación por matrícula/bastidor y confirmación antes de guardar. La importación añade datos y no reemplaza la base de datos.
+3. Al abrir fichas y detalles ya no se muestra el bloque largo de texto reconocido por OCR ni los campos internos de depuración OCR.
+4. Las fotografías y documentos adjuntos se muestran dentro de la ficha. Las imágenes aparecen como miniaturas; al abrirlas se muestra el visor y allí está el botón para descargar. Los PDF se muestran en el visor cuando el navegador admite su vista previa.
+5. Se mantiene la lectura OCR existente al adjuntar documentos en los formularios; únicamente se ha retirado el bloque de texto OCR de las fichas y la explicación larga de Ajustes.
+6. Se conserva la clave de IndexedDB existente (mi_garaje_db_v3). No se añade ninguna operación de borrado ni migración destructiva.
+7. Se incrementa la versión de caché del service worker para que el navegador solicite los archivos actualizados.
+
+Comprobaciones técnicas realizadas:
+- `node --check app.js`: correcto.
+- Prueba del adaptador/importador con el JSON de la póliza Ford Focus P800128536: prepara vehículo, póliza y gasto, sin filas inválidas.
+- Prueba con vehículo y póliza ya existentes: detecta ambos como duplicados.
+- ZIP final abierto y contenido verificado.
+
+Limitación de validación: no se completó una prueba interactiva de extremo a extremo en navegador en esta sesión. Revisar la primera apertura en el dispositivo antes de usarlo con datos reales.

@@ -1,0 +1,12 @@
+CORRECCIÓN DEL REPOSTAJE POR GPS — 14/12/2026
+
+- Añadido el botón «Detectar precio» junto al campo de precio por litro.
+- La búsqueda solicita ubicación GPS precisa y, si falla, realiza un segundo intento con ubicación de menor precisión.
+- Ampliada la búsqueda a 15 km y hasta 20 gasolineras, ordenadas por distancia.
+- Se muestran nombre, distancia y precio publicado para que el usuario seleccione la estación correcta.
+- Se distingue entre precio introducido manualmente y precio seleccionado desde la búsqueda; el manual siempre tiene prioridad.
+- Se muestran mensajes comprensibles para permisos GPS denegados, falta de señal, tiempo agotado o errores del servicio.
+- Se conserva la búsqueda automática al guardar cuando no hay precio manual ni gasolinera seleccionada.
+- Actualizada la versión de caché del service worker a v24 para que el navegador descargue los archivos nuevos.
+
+No se modifica el esquema de IndexedDB ni se borran registros existentes.
