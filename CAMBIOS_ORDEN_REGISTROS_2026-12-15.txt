@@ -1,0 +1,8 @@
+CAMBIOS - ORDEN DE REGISTROS
+
+- Seguros: ordenados por fecha de vencimiento ascendente (el vencimiento más próximo aparece primero). Las pólizas sin fecha quedan al final.
+- ITV: mantiene y unifica el orden por próxima caducidad ascendente. Las inspecciones sin fecha quedan al final.
+- Multas: primero la fecha límite de pago y, si falta, la fecha de la multa; las fechas más próximas aparecen primero.
+- Mantenimientos, repostajes, neumáticos, gastos, baterías, averías, accidentes y piezas de desgaste: registros más recientes primero.
+- Los registros sin fecha quedan al final en los historiales cronológicos.
+- No se modifican los datos almacenados; únicamente cambia el orden de presentación.

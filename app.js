@@ -128,10 +128,24 @@ function insuranceComparator(){
  const status=(p,key)=>{const explicit=p[key];if(explicit!==undefined&&explicit!=="")return String(explicit);const aliases={rc:["responsabilidad civil"],theft:["robo"],fire:["incendio"],glass:["lunas","cristales"],legal:["defensa juridica","defensa jurídica","reclamacion de danos","reclamación de daños"],driver:["seguro del conductor","accidentes personales"],roadside:["asistencia en carretera","asistencia en viaje"],replacement:["vehiculo de sustitucion","vehículo de sustitución"]};const lines=String(p.coverage||"").toLowerCase().split(/\n|\r/);const found=lines.find(x=>(aliases[key]||[key]).some(a=>x.includes(a)));if(found){if(/no incluida|excluida|no cubre/.test(found))return "No incluida";if(/incluida|cubierta|incluye/.test(found))return "Sí";}return "No consta"};
  return `<section class="panel"><div class="panel-head"><div><h3>Comparador de todas las pólizas</h3><p class="muted">Se comparan los datos guardados en cada póliza. «No consta» no significa que esté excluida.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cobertura</th>${policies.map(p=>`<th>${esc(vehicle(p.vehicleId)?.plate||p.plate||p.company||"Póliza")}</th>`).join("")}</tr></thead><tbody>${fields.map(([label,key])=>`<tr><td>${label}</td>${policies.map(p=>`<td>${esc(status(p,key))}</td>`).join("")}</tr>`).join("")}<tr><td>Modalidad</td>${policies.map(p=>`<td>${esc(p.type||"No consta")}</td>`).join("")}</tr><tr><td>Precio anual</td>${policies.map(p=>`<td>${p.annualCost?eur(p.annualCost):"No consta"}</td>`).join("")}</tr><tr><td>Franquicia</td>${policies.map(p=>`<td>${p.franchise?eur(p.franchise):"No consta"}</td>`).join("")}</tr><tr><td>Vencimiento</td>${policies.map(p=>`<td>${esc(p.expiryDate||"No consta")}</td>`).join("")}</tr></tbody></table></div><p class="muted">Los datos que no aparecen en la póliza importada se muestran como «No consta». Revisa siempre el contrato original antes de tomar decisiones.</p></section>`;
 }
+function recordSortDate(k,r){
+ if(k==="seguros"||k==="itv")return r.expiryDate||"";
+ if(k==="multas")return r.deadline||r.date||"";
+ return r.date||r.inspectionDate||r.installationDate||r.startDate||"";
+}
+function sortSectionRecords(k,rows){
+ return rows.slice().sort((a,b)=>{
+  const da=recordSortDate(k,a),dbb=recordSortDate(k,b);
+  // Seguros e ITV: vencimiento más próximo primero; los que no tienen fecha quedan al final.
+  if(k==="seguros"||k==="itv"||k==="multas")return (da||"9999-12-31").localeCompare(dbb||"9999-12-31")||String(a.company||a.station||"").localeCompare(String(b.company||b.station||""));
+  // El resto de historiales: registros más recientes primero; sin fecha, al final.
+  return (dbb||"").localeCompare(da||"")||String(a.id||"").localeCompare(String(b.id||""));
+ });
+}
 function recordsView(k){
  let rows=db[k]||[],desc=descriptions[k]||"";
  $("#view").innerHTML=head("MI GARAJE",names[k],desc,`<button class="btn primary" data-add="${k}">＋ Nuevo registro</button>`)+
- (rows.length?`<div class="item-list">${rows.slice().sort((a,b)=>k==="itv"?(a.expiryDate||"9999").localeCompare(b.expiryDate||"9999"):(b.date||b.inspectionDate||"").localeCompare(a.date||a.inspectionDate||"")).map(r=>recordCard(k,r)).join("")}</div>`:empty(icons[k]||"＋","Todavía no hay registros",`Añade el primer registro de ${names[k].toLowerCase()}.`,`<button class="btn primary" data-add="${k}">＋ Nuevo registro</button>`));
+ (rows.length?`<div class="item-list">${sortSectionRecords(k,rows).map(r=>recordCard(k,r)).join("")}</div>`:empty(icons[k]||"＋","Todavía no hay registros",`Añade el primer registro de ${names[k].toLowerCase()}.`,`<button class="btn primary" data-add="${k}">＋ Nuevo registro</button>`));
  if(k==="gastos"){renderExpensesSummary();return;}
  if(k==="repostajes")$("#view").insertAdjacentHTML("beforeend",fuelSummary());
  if(k==="desgaste")$("#view").insertAdjacentHTML("beforeend",wearStatsHTML());
