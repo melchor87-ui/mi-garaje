@@ -119,3 +119,10 @@
 .percent-row small{text-align:right;color:var(--muted);font-size:10px;white-space:nowrap}
 @media(max-width:850px){.percent-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.percent-row{grid-template-columns:minmax(75px,1fr) minmax(35px,.8fr) 42px 66px;gap:6px;font-size:10px}.percent-row small{font-size:9px}}
+
+/* Botones de asistencia en carretera: visibles y fáciles de localizar */
+.assist-call-btn,.assist-add-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 15px;font-size:12px;font-weight:800;border-radius:9px;white-space:normal}
+.assist-call-btn{background:#1769d2;color:#fff;box-shadow:0 4px 12px rgba(23,105,210,.22)}
+.assist-call-btn:hover{background:#0f55b3}
+.assist-add-btn{background:#fff5e6;color:#87530a;border:1px solid #edc77e}
+.record-card .actions .assist-call-btn,.record-card .actions .assist-add-btn{margin-right:5px}
