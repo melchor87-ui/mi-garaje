@@ -1,0 +1,8 @@
+ASISTENCIA EN CARRETERA POR PÓLIZA - 15/12/2026
+
+- Cada tarjeta de seguro muestra un botón «Llamar asistencia» cuando tiene guardado el teléfono de asistencia.
+- El botón abre el marcador del dispositivo mediante un enlace tel: con el número guardado en el campo «Teléfono asistencia».
+- En el detalle de cada póliza aparece también el botón para llamar.
+- Si la póliza no tiene teléfono, se muestra «Añadir teléfono de asistencia», que abre la edición de esa póliza para completar el campo.
+- No se inventan teléfonos ni se llama automáticamente: el usuario confirma la llamada desde el dispositivo.
+- Compatible con teléfonos guardados con espacios, guiones y prefijo internacional.
