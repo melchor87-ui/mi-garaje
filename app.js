@@ -77,8 +77,18 @@ function save(){
 async function saveAndWait(){if(!save())return false;try{await writeQueue;return !storageError}catch(_){return false}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fmt(n){return new Intl.NumberFormat("es-ES",{maximumFractionDigits:1}).format(Number(n)||0)}
-function formatDateES(value){if(!value)return "—";const raw=String(value).trim().slice(0,10);const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return `${m[3]}/${m[2]}/${m[1]}`;const d=new Date(raw);return Number.isNaN(d.getTime())?String(value):new Intl.DateTimeFormat("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"}).format(d)}
-function formatDateTimeES(value){if(!value)return "—";const s=String(value).trim(),date=formatDateES(s);const time=s.match(/[T ](\d{2}:\d{2})(?::\d{2})?/);return time?`${date} ${time[1]}`:date}
+function dateParts(value){
+ if(value===null||value===undefined||value==="")return null;
+ const s=String(value).trim();
+ let m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+ if(m)return {y:+m[1],mo:+m[2],d:+m[3],hh:+(m[4]||0),mm:+(m[5]||0),ss:+(m[6]||0),hasTime:!!m[4]};
+ m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+ if(m)return {y:+m[3],mo:+m[2],d:+m[1],hh:+(m[4]||0),mm:+(m[5]||0),ss:+(m[6]||0),hasTime:!!m[4]};
+ return null;
+}
+function dateSortValue(value){const p=dateParts(value);if(!p||p.mo<1||p.mo>12||p.d<1||p.d>31)return null;const t=new Date(p.y,p.mo-1,p.d,p.hh,p.mm,p.ss).getTime();return Number.isFinite(t)?t:null}
+function formatDateES(value){if(!value)return "—";const p=dateParts(value);if(p&&p.mo>=1&&p.mo<=12&&p.d>=1&&p.d<=31)return `${String(p.d).padStart(2,"0")}/${String(p.mo).padStart(2,"0")}/${p.y}`;return String(value)}
+function formatDateTimeES(value){if(!value)return "—";const p=dateParts(value);if(!p)return String(value);const date=formatDateES(value);return p.hasTime?`${date} ${String(p.hh).padStart(2,"0")}:${String(p.mm).padStart(2,"0")}`:date}
 function eur(n){return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(Number(n)||0)}
 function uid(){return "mg_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,9)}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -128,20 +138,20 @@ function insuranceComparator(){
  const policies=db.seguros||[];if(!policies.length)return `<section class="panel"><h3>Comparador de pólizas</h3><p class="muted">Añade pólizas o importa sus JSON para comparar coberturas.</p></section>`;
  const fields=[["Responsabilidad civil","rc"],["Robo","theft"],["Incendio","fire"],["Lunas","glass"],["Defensa jurídica","legal"],["Accidentes del conductor","driver"],["Asistencia en carretera","roadside"],["Vehículo de sustitución","replacement"]];
  const status=(p,key)=>{const explicit=p[key];if(explicit!==undefined&&explicit!=="")return String(explicit);const aliases={rc:["responsabilidad civil"],theft:["robo"],fire:["incendio"],glass:["lunas","cristales"],legal:["defensa juridica","defensa jurídica","reclamacion de danos","reclamación de daños"],driver:["seguro del conductor","accidentes personales"],roadside:["asistencia en carretera","asistencia en viaje"],replacement:["vehiculo de sustitucion","vehículo de sustitución"]};const lines=String(p.coverage||"").toLowerCase().split(/\n|\r/);const found=lines.find(x=>(aliases[key]||[key]).some(a=>x.includes(a)));if(found){if(/no incluida|excluida|no cubre/.test(found))return "No incluida";if(/incluida|cubierta|incluye/.test(found))return "Sí";}return "No consta"};
- return `<section class="panel"><div class="panel-head"><div><h3>Comparador de todas las pólizas</h3><p class="muted">Se comparan los datos guardados en cada póliza. «No consta» no significa que esté excluida.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cobertura</th>${policies.map(p=>`<th>${esc(vehicle(p.vehicleId)?.plate||p.plate||p.company||"Póliza")}</th>`).join("")}</tr></thead><tbody>${fields.map(([label,key])=>`<tr><td>${label}</td>${policies.map(p=>`<td>${esc(status(p,key))}</td>`).join("")}</tr>`).join("")}<tr><td>Modalidad</td>${policies.map(p=>`<td>${esc(p.type||"No consta")}</td>`).join("")}</tr><tr><td>Precio anual</td>${policies.map(p=>`<td>${p.annualCost?eur(p.annualCost):"No consta"}</td>`).join("")}</tr><tr><td>Franquicia</td>${policies.map(p=>`<td>${p.franchise?eur(p.franchise):"No consta"}</td>`).join("")}</tr><tr><td>Vencimiento</td>${policies.map(p=>`<td>${esc(p.expiryDate||"No consta")}</td>`).join("")}</tr></tbody></table></div><p class="muted">Los datos que no aparecen en la póliza importada se muestran como «No consta». Revisa siempre el contrato original antes de tomar decisiones.</p></section>`;
+ return `<section class="panel"><div class="panel-head"><div><h3>Comparador de todas las pólizas</h3><p class="muted">Se comparan los datos guardados en cada póliza. «No consta» no significa que esté excluida.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Cobertura</th>${policies.map(p=>`<th>${esc(vehicle(p.vehicleId)?.plate||p.plate||p.company||"Póliza")}</th>`).join("")}</tr></thead><tbody>${fields.map(([label,key])=>`<tr><td>${label}</td>${policies.map(p=>`<td>${esc(status(p,key))}</td>`).join("")}</tr>`).join("")}<tr><td>Modalidad</td>${policies.map(p=>`<td>${esc(p.type||"No consta")}</td>`).join("")}</tr><tr><td>Precio anual</td>${policies.map(p=>`<td>${p.annualCost?eur(p.annualCost):"No consta"}</td>`).join("")}</tr><tr><td>Franquicia</td>${policies.map(p=>`<td>${p.franchise?eur(p.franchise):"No consta"}</td>`).join("")}</tr><tr><td>Vencimiento</td>${policies.map(p=>`<td>${esc(p.expiryDate?formatDateES(p.expiryDate):"No consta")}</td>`).join("")}</tr></tbody></table></div><p class="muted">Los datos que no aparecen en la póliza importada se muestran como «No consta». Revisa siempre el contrato original antes de tomar decisiones.</p></section>`;
 }
 function recordSortDate(k,r){
  if(k==="seguros"||k==="itv")return r.expiryDate||"";
  if(k==="multas")return r.deadline||r.date||"";
- return r.date||r.inspectionDate||r.installationDate||r.startDate||"";
+ return r.date||r.inspectionDate||r.installationDate||r.startDate||r.createdAt||r.updatedAt||"";
 }
 function sortSectionRecords(k,rows){
+ const ascending=k==="seguros"||k==="itv"||k==="multas";
  return rows.slice().sort((a,b)=>{
-  const da=recordSortDate(k,a),dbb=recordSortDate(k,b);
-  // Seguros e ITV: vencimiento más próximo primero; los que no tienen fecha quedan al final.
-  if(k==="seguros"||k==="itv"||k==="multas")return (da||"9999-12-31").localeCompare(dbb||"9999-12-31")||String(a.company||a.station||"").localeCompare(String(b.company||b.station||""));
-  // El resto de historiales: registros más recientes primero; sin fecha, al final.
-  return (dbb||"").localeCompare(da||"")||String(a.id||"").localeCompare(String(b.id||""));
+  const da=dateSortValue(recordSortDate(k,a)),dbb=dateSortValue(recordSortDate(k,b));
+  if(da===null&&dbb===null)return String(a.id||"").localeCompare(String(b.id||""));
+  if(da===null)return 1;if(dbb===null)return -1;
+  return (ascending?da-dbb:dbb-da)||String(a.id||"").localeCompare(String(b.id||""));
  });
 }
 function recordsView(k){
@@ -167,6 +177,7 @@ function recordCard(k,r){
  if(k==="desgaste"&&r.price)details.push(`<span class="record-chip amber">${eur(r.price)}</span>`);
  if(k==="desgaste"&&r.brand)details.push(`<span>${esc(r.brand)}${r.model?" · "+esc(r.model):""}</span>`);
  if(k!=="itv"&&r.expiryDate)details.push(`<span class="record-chip ${days(r.expiryDate)<0?"red":days(r.expiryDate)<=30?"amber":"green"}">Vence ${esc(formatDateES(r.expiryDate))}</span>`);
+ if(k==="multas"&&r.deadline)details.push(`<span class="record-chip ${days(r.deadline)<0?"red":"amber"}">Pagar antes del ${esc(formatDateES(r.deadline))}</span>`);
  if(k==="itv"&&r.reportNo)details.push(`<span>Informe ${esc(r.reportNo)}</span>`);
  if(k==="itv"&&r.station)details.push(`<span>Estación ${esc(r.station)}</span>`);
  if(k==="itv"&&r.defectRating)details.push(`<span class="record-chip ${/grave|muy grave/i.test(r.defectRating)?"red":"amber"}">Defectos: ${esc(r.defectRating)}</span>`);
@@ -197,7 +208,7 @@ function renderDetail(k,r){
  const vdocs=v?[v.circulationPermit,v.technicalSheet,v.itvDocument].filter(x=>x?.data):[];
  const file=r.file?.data?[r.file]:[];
  const allDocs=[...docs,...vdocs,...file];
- const dateKeys=/date|fecha|expiry|inspection|registration|updatedAt|createdAt/i;const dataHtml=pairs.map(([key,val])=>{const shown=dateKeys.test(key)&&/^\d{4}-\d{2}-\d{2}/.test(String(val))?formatDateTimeES(val):String(val);return `<div class="detail-field"><small>${esc(labels[key]||key.replace(/([A-Z])/g," $1"))}</small><b>${esc(shown)}</b></div>`}).join("");
+ const dateKeys=/date|fecha|expiry|inspection|registration|updatedAt|createdAt|deadline|warranty|nextDate/i;const dataHtml=pairs.map(([key,val])=>{const shown=dateKeys.test(key)?formatDateTimeES(val):String(val);return `<div class="detail-field"><small>${esc(labels[key]||key.replace(/([A-Z])/g," $1"))}</small><b>${esc(shown)}</b></div>`}).join("");
  const mediaHtml=allDocs.length?`<section class="panel"><h3>Fotografías y documentos</h3><div class="detail-media-grid">${allDocs.map((a,i)=>{const isImage=(a.type||"").startsWith("image/")||/^data:image\//.test(a.data);const isPdf=(a.type||"").includes("pdf")||/^data:application\/pdf/.test(a.data);return `<button type="button" class="detail-media ${isImage?"image-media":""}" data-open-media="${i}">${isImage?`<img src="${a.data}" alt="${esc(a.name||"Fotografía")}" loading="lazy">`:`<span class="media-file-icon">${isPdf?"📄":"📎"}</span>`}<span>${esc(a.name|| (isImage?"Fotografía":isPdf?"Documento PDF":"Archivo adjunto"))}</span><small>${isImage?"Ver fotografía":isPdf?"Abrir PDF":"Abrir archivo"}</small></button>`}).join("")}</div></section>`:"";
  $("#view").innerHTML=head("DETALLE COMPLETO",title,v?(v.make+" "+v.model+" · "+(v.plate||"")):"Todos los datos del registro",`<button class="btn ghost" id="detailBack">← Volver</button>`)+
  `${v?`<section class="panel detail-vehicle"><div class="detail-vehicle-photo">${v.photo?.data?`<img src="${v.photo.data}" alt="">`:`🚘`}</div><div><h3>${esc(v.make+" "+v.model)}</h3><p>${esc(v.plate||"")} · ${fmt(v.mileage)} km</p>${itvBadge(v)}</div></section>`:""}`
@@ -863,7 +874,7 @@ return await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>
 }
 function vehicleHistory(id){
  let v=vehicle(id);if(!v)return;let records=Object.keys(schemas).filter(k=>k!=="vehiculos").flatMap(k=>(db[k]||[]).filter(r=>r.vehicleId===id).map(r=>({k,r})));
- $("#view").innerHTML=head("FICHA DEL VEHÍCULO",esc(v.make+" "+v.model),esc(v.plate||"Sin matrícula")+" · "+fmt(v.mileage)+" km",`<button class="btn ghost" id="backVehicles">← Volver</button>`)+`<div class="panel"><div class="vehicle-data">${[["Matrícula",v.plate],["Año",v.year],["Combustible",v.fuel],["Motor",v.version],["Color",v.color],["Kilómetros",fmt(v.mileage)+" km"]].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1]||"—")}</b></div>`).join("")}</div></div><div class="panel"><h3>Historial completo</h3><div class="item-list" style="margin-top:12px">${records.length?records.sort((a,b)=>(b.r.date||b.r.inspectionDate||"").localeCompare(a.r.date||a.r.inspectionDate||"")).map(x=>recordCard(x.k,x.r)).join(""):empty("▤","Sin historial","Todavía no hay registros asociados a este vehículo.")}</div></div>`;
+ $("#view").innerHTML=head("FICHA DEL VEHÍCULO",esc(v.make+" "+v.model),esc(v.plate||"Sin matrícula")+" · "+fmt(v.mileage)+" km",`<button class="btn ghost" id="backVehicles">← Volver</button>`)+`<div class="panel"><div class="vehicle-data">${[["Matrícula",v.plate],["Año",v.year],["Combustible",v.fuel],["Motor",v.version],["Color",v.color],["Kilómetros",fmt(v.mileage)+" km"]].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1]||"—")}</b></div>`).join("")}</div></div><div class="panel"><h3>Historial completo</h3><div class="item-list" style="margin-top:12px">${records.length?records.sort((a,b)=>{const da=dateSortValue(a.r.date||a.r.inspectionDate||a.r.expiryDate),dbb=dateSortValue(b.r.date||b.r.inspectionDate||b.r.expiryDate);if(da===null&&dbb===null)return 0;if(da===null)return 1;if(dbb===null)return -1;return dbb-da}).map(x=>recordCard(x.k,x.r)).join(""):empty("▤","Sin historial","Todavía no hay registros asociados a este vehículo.")}</div></div>`;
  $("#backVehicles").onclick=()=>go("vehiculos");bind();requestAnimationFrame(resetDetailScroll);
 }
 function expenseTotals(vehicleId=null){
@@ -891,7 +902,7 @@ function expenseTotals(vehicleId=null){
  };
 }
 function allSpend(){return Object.values(expenseTotals()).reduce((a,v)=>a+v,0)}
-function days(d){if(!d)return 999999;return Math.ceil((new Date(d+"T23:59:59")-new Date())/86400000)}
+function days(d){if(!d)return 999999;const p=dateParts(d);if(!p)return 999999;const target=new Date(p.y,p.mo-1,p.d,23,59,59);return Math.ceil((target-new Date())/86400000)}
 function events(){
  let a=[];
  db.vehiculos.forEach(v=>{const r=latestItv(v.id);const expiry=r?.expiryDate||v.itvExpiryDate;if(expiry)a.push({date:expiry,title:"ITV · "+vname(v.id),kind:"ITV",vehicleId:v.id})});

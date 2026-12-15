@@ -1,0 +1,12 @@
+CORRECCIÓN DE FECHAS Y ORDEN - 15/12/2026
+
+- Formato de presentación de fechas DD/MM/AAAA en tarjetas, detalles y comparador de pólizas.
+- Para fechas con hora (por ejemplo, repostajes), se conserva HH:mm.
+- El formato admite fechas almacenadas como AAAA-MM-DD, fecha y hora ISO, o DD/MM/AAAA, sin modificar los datos guardados.
+- Seguros e ITV: vencimiento más próximo primero; registros sin vencimiento al final.
+- Multas: fecha límite de pago más próxima primero; si no existe, se utiliza la fecha de la multa. Sin fecha al final.
+- Resto de historiales: registros más recientes primero; registros sin fecha al final.
+- Se muestra la fecha límite de pago en las tarjetas de multas.
+- Se ordena también el historial de cada vehículo por fecha reciente.
+- Se incrementa la versión de caché del service worker para forzar la descarga de los archivos actualizados.
+- No se modifica la base de datos local ni se eliminan datos del usuario.
