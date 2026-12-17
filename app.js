@@ -963,13 +963,14 @@ function reportPanel(title,subtitle,body){return `<section class="panel report-p
 
 let realCostFilters={vehicle:"",year:String(new Date().getFullYear()),mode:"paid"};
 function odometerReadings(vehicleId){
- const defs=[['repostajes','date'],['mantenimientos','date'],['itv','inspectionDate'],['neumaticos','date'],['baterias','date'],['averias','date'],['accidentes','date'],['desgaste','date'],['gastos','date']];
- const byDate=new Map();
- defs.forEach(([section,dateKey])=>(db[section]||[]).forEach(r=>{
-  const km=Number(r.km),date=String(r[dateKey]||r.date||'').slice(0,10);
-  if(r.vehicleId===vehicleId&&Number.isFinite(km)&&km>0&&/^\d{4}-\d{2}-\d{2}$/.test(date))byDate.set(date,Math.max(byDate.get(date)||0,km));
- }));
- return [...byDate.entries()].map(([date,km])=>({date,km})).sort((a,b)=>a.date.localeCompare(b.date));
+ // La rentabilidad solo utiliza lecturas de kilometraje procedentes de repostajes.
+ // No mezclar ITV, mantenimientos, neumáticos ni otros registros: pueden tener
+ // fechas/kilometrajes aislados y falsear los kilómetros realmente recorridos.
+ return (db.repostajes||[])
+  .filter(r=>r.vehicleId===vehicleId)
+  .map(r=>({date:String(r.date||'').slice(0,10),km:Number(r.km)}))
+  .filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.km)&&r.km>0)
+  .sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
 }
 function kilometresForPeriod(vehicleId,year){
  const rows=odometerReadings(vehicleId);if(rows.length<2)return null;
@@ -977,9 +978,17 @@ function kilometresForPeriod(vehicleId,year){
  const start=year+'-01-01',end=year+'-12-31';
  const baseline=rows.filter(x=>x.date<start).slice(-1)[0];
  const within=rows.filter(x=>x.date>=start&&x.date<=end);
- if(!baseline||!within.length)return null;
- const last=within[within.length-1];
- return last.km>baseline.km?last.km-baseline.km:null;
+ if(baseline&&within.length){
+  const last=within[within.length-1];
+  return last.km>baseline.km?last.km-baseline.km:null;
+ }
+ // Si no existe lectura anterior al año, usar solo diferencias entre
+ // repostajes del propio año (nunca odómetros de otras secciones).
+ if(within.length>=2){
+  const first=within[0],last=within[within.length-1];
+  return last.km>first.km?last.km-first.km:null;
+ }
+ return null;
 }
 function extraordinaryEligible(x){return ['mantenimientos','averias','accidentes','neumaticos','baterias','desgaste'].includes(x.section)&&x.amount>=300;}
 function isFixedRealCost(x){
@@ -1031,7 +1040,7 @@ function realCostSectionHTML(){
  <div class="real-cost-kpis"><div><span>Coste de utilización</span><strong>${eur(variable)}</strong><small>Combustible, reparaciones, mantenimiento y desgaste</small></div><div><span>Coste de propiedad</span><strong>${eur(total)}</strong><small>Incluye también seguros, ITV y gastos fijos</small></div><div><span>Costes fijos aproximados</span><strong>${eur(fixed)}</strong><small>Propiedad menos utilización</small></div></div>
  <h4>Comparación por vehículo</h4><div class="real-cost-table-wrap"><table class="data-table real-cost-table"><thead><tr><th>Vehículo</th><th>Km del periodo</th><th>Utilización €/100 km</th><th>Propiedad €/100 km</th><th>Coste €/mes</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.km===null?'Datos insuficientes':fmt(x.km)+' km'}</td><td>${x.usage100===null?'—':eur(x.usage100)}</td><td>${x.ownership100===null?'—':eur(x.ownership100)}</td><td>${eur(x.monthly)}</td></tr>`).join('')||'<tr><td colspan="5">Añade vehículos para comparar.</td></tr>'}</tbody></table></div>
  <h4 style="margin-top:18px">Coste total por cada 100 km</h4>${rows.map(x=>`<div class="barrow"><span>${esc(x.name)}</span><div class="barbg"><div class="barfill" style="width:${x.ownership100===null?0:Math.max(2,x.ownership100/max*100)}%"></div></div><span class="barvalue">${x.ownership100===null?'—':eur(x.ownership100)}</span></div>`).join('')}
- <div class="notice"><b>Fiabilidad del kilometraje:</b> los kilómetros de un año se calculan desde la última lectura anterior al 1 de enero hasta la última lectura registrada dentro del año. Así se incluyen los kilómetros recorridos antes de la primera anotación de ese año. Se excluyen multas y gastos sin vehículo asignado. Los seguros se prorratean según los días de cobertura que coinciden con el año seleccionado. Si faltan lecturas suficientes, no se inventa el coste por 100 km.</div>
+ <div class="notice"><b>Fiabilidad del kilometraje:</b> los kilómetros se calculan exclusivamente con las lecturas de repostajes del mismo vehículo. Se compara cada repostaje con el anterior; ITV, mantenimientos, neumáticos y otros registros nunca aportan kilómetros a este cálculo. Con menos de dos repostajes válidos no se calcula el coste por 100 km. Los seguros se prorratean según los días de cobertura que coinciden con el año seleccionado. Si faltan lecturas suficientes, no se inventa el coste por 100 km.</div>
  <details class="extraordinary-settings"><summary>Configurar reparaciones extraordinarias (300 € o más)</summary><p class="muted">Por defecto se contabilizan íntegramente en el año del pago. Si eliges repartirlos, cada reparación se divide entre 2 y 10 años consecutivos desde el año del gasto. En «Todo el historial» se cuenta una sola vez el importe completo, sin duplicarlo.</p>${eligible.length?eligible.map(x=>{const key=x.section+':'+x.recordId,setting=db.settings?.extraordinaryCostAllocations?.[key]||{};return `<div class="extraordinary-row"><div><b>${esc(x.description||x.label)}</b><small>${esc(vname(x.vehicleId))} · ${esc(formatDateES(x.date)||'Sin fecha')} · ${eur(x.amount)}</small></div><label class="field">Reparto<select data-extraordinary="${esc(key)}"><option value="1" ${!setting.years||setting.years===1?'selected':''}>Año del pago</option>${Array.from({length:9},(_,i)=>i+2).map(n=>`<option value="${n}" ${Number(setting.years)===n?'selected':''}>${n} años</option>`).join('')}</select></label></div>`}).join(''):'<p class="muted">No hay reparaciones extraordinarias de 300 € o más registradas.</p>'}</details>
  </section>`;
 }

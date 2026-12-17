@@ -1,0 +1,8 @@
+CORRECCIÓN DE KILÓMETROS · 17-12-2026
+
+- La sección «Rentabilidad y coste real» obtiene lecturas de odómetro exclusivamente de registros de repostajes.
+- Se excluyen ITV, mantenimientos, neumáticos, baterías, averías, accidentes, desgaste y gastos generales como fuentes de kilómetros.
+- Se calcula la distancia por diferencia entre lecturas consecutivas del mismo vehículo.
+- Para un año, si hay una lectura anterior al año se usa como referencia hasta la última lectura del año; si no existe, se calcula la diferencia entre la primera y la última lectura de repostaje del propio año.
+- Con menos de dos lecturas válidas no se calcula el coste por 100 km.
+- No se modifican registros ni importes económicos.
