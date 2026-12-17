@@ -1,0 +1,12 @@
+MI GARAJE — VERSIÓN 1.32
+
+Cambios incluidos:
+
+1. Kilómetros de utilización y rentabilidad: se leen exclusivamente de los registros de repostajes. Se elimina el uso de lecturas procedentes de ITV, mantenimientos, neumáticos, baterías, averías, accidentes, desgaste y gastos.
+2. Para obtener kilómetros se compara el odómetro de repostajes consecutivos del mismo vehículo. Se requieren al menos dos lecturas válidas. Si no existen, se muestra «Datos insuficientes».
+3. Nuevo apartado en Informes y rankings: «Porcentaje de utilización por vehículo». Muestra el porcentaje de kilómetros de cada vehículo sobre el total válido de la flota para todo el historial, por año y por mes.
+4. Los selectores de año y mes permiten consultar periodos concretos. Los porcentajes se calculan solo con vehículos que tienen kilómetros válidos en el periodo; se muestra también el total de kilómetros considerado.
+5. Los rankings de consumo y coste de combustible por kilómetro usan la misma fuente de kilómetros de repostajes.
+6. Versión visible actualizada a 1.32 y caché PWA a v32 para forzar la actualización.
+
+No se modifican los registros originales ni los importes de gastos.
