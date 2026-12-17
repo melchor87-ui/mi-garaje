@@ -1,0 +1,10 @@
+MI GARAJE — VERSIÓN 1.39
+
+Corrección de interacciones en fichas y trazabilidad económica.
+- Centraliza los clics de tarjetas de vehículos mediante delegación de eventos.
+- Centraliza los clics de importes y categorías del panel económico para abrir su trazabilidad.
+- Evita depender de listeners añadidos a nodos que se regeneran al volver a dibujar la vista.
+- Mantiene las acciones de editar, historial, eliminar y abrir documentos sin interferir con la apertura de la ficha.
+- Incrementa la caché del Service Worker a v39.
+
+No modifica la estructura de datos ni los registros guardados.

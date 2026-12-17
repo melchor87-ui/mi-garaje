@@ -1,0 +1,12 @@
+MI GARAJE — VERSIÓN 1.40
+
+Interacciones corregidas exclusivamente en Rentabilidad y coste real.
+- Pulsar el nombre de un vehículo en la comparativa abre los gastos asociados a ese vehículo, respetando el periodo y el criterio de reparto seleccionados.
+- Pulsar gasto de utilización o coste de propiedad abre los registros incluidos en ese importe.
+- Pulsar los importes por kilómetro muestra la fórmula, el importe utilizado y los kilómetros del periodo.
+- Pulsar kilómetros muestra las lecturas de odómetro procedentes de repostajes.
+- Los registros permiten abrir su ficha original.
+- Los desgloses respetan el año y el criterio de imputación/reparto seleccionados.
+- Incrementa la caché del Service Worker a v40.
+
+No modifica los datos guardados ni las demás secciones de la aplicación.

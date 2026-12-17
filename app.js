@@ -904,12 +904,12 @@ function vehicleFinancialHTML(id){
  const groups={};ledger.forEach(x=>{const key=x.label||x.section;groups[key]=(groups[key]||0)+x.calculatedAmount});const max=Math.max(...Object.values(groups),1);
  const categoryHtml=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([name,value])=>`<button type="button" class="barrow audit-category" data-audit-kind="${esc(name)}"><span>${esc(name)}</span><span class="barbg"><i class="barfill" style="width:${value/max*100}%"></i></span><b class="barvalue">${eur(value)} ↗</b></button>`).join('');
  const rows=ledger.map(x=>`<tr><td>${esc(formatDateES(x.date)||'Sin fecha')}</td><td>${esc(x.label||x.section)}</td><td>${esc(x.description||x.label||'Gasto')}</td><td><button class="btn ghost small" data-audit-kind="registro|${esc(x.section)}|${esc(x.recordId)}">${eur(x.calculatedAmount)} ↗</button></td></tr>`).join('');
- return `<section class="panel vehicle-financial-panel"><div class="panel-head"><div><h3>Gastos y rentabilidad de este vehículo</h3><span class="muted">Pulsa cualquier importe para ver su origen y cálculo.</span></div></div><div class="report-kpis"><button class="report-kpi audit-kpi" data-audit-kind="usage"><span>Gasto de utilización</span><strong>${eur(usage)} ↗</strong></button><button class="report-kpi audit-kpi" data-audit-kind="ownership"><span>Coste de propiedad</span><strong>${eur(ownership)} ↗</strong></button><button class="report-kpi audit-kpi" data-audit-kind="total"><span>Gasto total</span><strong>${eur(total)} ↗</strong></button><div class="report-kpi"><span>Kilómetros válidos</span><strong>${km===null?'Sin datos':fmt(km)+' km'}</strong></div></div><div class="fuel-kpis"><div><small>COSTE DE USO / KM</small><b>${km>0?eur(usage/km):'—'}</b><small>Fórmula: utilización ÷ km válidos</small></div><div><small>COSTE COMPLETO / KM</small><b>${km>0?eur(total/km):'—'}</b><small>Fórmula: total ÷ km válidos</small></div></div><h4>¿En qué se ha gastado el dinero?</h4>${categoryHtml||'<p class="muted">Este vehículo todavía no tiene gastos económicos registrados.</p>'}<h4 style="margin-top:20px">Detalle de todos los gastos</h4><div class="real-cost-table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Importe / origen</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No hay gastos registrados.</td></tr>'}</tbody></table></div><p class="muted">Los importes se pueden abrir para consultar sus registros originales y fórmulas. Multas y gastos sin vehículo asignado quedan excluidos.</p></section>`;
+ return `<section class="panel vehicle-financial-panel" data-vehicle-id="${esc(id)}"><div class="panel-head"><div><h3>Gastos y rentabilidad de este vehículo</h3><span class="muted">Pulsa cualquier importe para ver su origen y cálculo.</span></div></div><div class="report-kpis"><button class="report-kpi audit-kpi" data-audit-kind="usage"><span>Gasto de utilización</span><strong>${eur(usage)} ↗</strong></button><button class="report-kpi audit-kpi" data-audit-kind="ownership"><span>Coste de propiedad</span><strong>${eur(ownership)} ↗</strong></button><button class="report-kpi audit-kpi" data-audit-kind="total"><span>Gasto total</span><strong>${eur(total)} ↗</strong></button><div class="report-kpi"><span>Kilómetros válidos</span><strong>${km===null?'Sin datos':fmt(km)+' km'}</strong></div></div><div class="fuel-kpis"><div><small>COSTE DE USO / KM</small><b>${km>0?eur(usage/km):'—'}</b><small>Fórmula: utilización ÷ km válidos</small></div><div><small>COSTE COMPLETO / KM</small><b>${km>0?eur(total/km):'—'}</b><small>Fórmula: total ÷ km válidos</small></div></div><h4>¿En qué se ha gastado el dinero?</h4>${categoryHtml||'<p class="muted">Este vehículo todavía no tiene gastos económicos registrados.</p>'}<h4 style="margin-top:20px">Detalle de todos los gastos</h4><div class="real-cost-table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Importe / origen</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No hay gastos registrados.</td></tr>'}</tbody></table></div><p class="muted">Los importes se pueden abrir para consultar sus registros originales y fórmulas. Multas y gastos sin vehículo asignado quedan excluidos.</p></section>`;
 }
 function vehicleHistory(id){
  let v=vehicle(id);if(!v)return;let records=Object.keys(schemas).filter(k=>k!=="vehiculos").flatMap(k=>(db[k]||[]).filter(r=>r.vehicleId===id).map(r=>({k,r})));
  $("#view").innerHTML=head("FICHA DEL VEHÍCULO",esc(v.make+" "+v.model),esc(v.plate||"Sin matrícula")+" · "+fmt(v.mileage)+" km",`<button class="btn ghost" id="backVehicles">← Volver</button>`)+`<div class="panel"><div class="vehicle-data">${[["Matrícula",v.plate],["Año",v.year],["Combustible",v.fuel],["Motor",v.version],["Color",v.color],["Kilómetros",fmt(v.mileage)+" km"]].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1]||"—")}</b></div>`).join("")}</div></div>${vehicleFinancialHTML(id)}<div class="panel"><div class="panel-head"><h3>Ficha e historial completo</h3><button class="btn primary" id="exportVehicle">⬇ Exportar vehículo completo</button></div><p class="muted">Exporta la ficha, todos sus registros y los documentos y fotografías asociados para trasladarlos a otro móvil.</p><div class="item-list" style="margin-top:12px">${records.length?records.sort((a,b)=>{const da=dateSortValue(a.r.date||a.r.inspectionDate||a.r.expiryDate),dbb=dateSortValue(b.r.date||b.r.inspectionDate||b.r.expiryDate);if(da===null&&dbb===null)return 0;if(da===null)return 1;if(dbb===null)return -1;return dbb-da}).map(x=>recordCard(x.k,x.r)).join(""):empty("▤","Sin historial","Todavía no hay registros asociados a este vehículo.")}</div></div>`;
- $("#backVehicles").onclick=()=>go("vehiculos");$("#exportVehicle").onclick=()=>exportVehiclePackage(id);bind();$$("[data-audit-kind]").forEach(b=>b.addEventListener("click",()=>openCostAudit(id,b.dataset.auditKind)));requestAnimationFrame(resetDetailScroll);
+ $("#backVehicles").onclick=()=>go("vehiculos");$("#exportVehicle").onclick=()=>exportVehiclePackage(id);bind();requestAnimationFrame(resetDetailScroll);
 }
 function expenseTotals(vehicleId=null){
  const sum=(arr,fn)=>arr.reduce((a,r)=>a+(Number(fn(r))||0),0);
@@ -1075,6 +1075,29 @@ function realCostLedger(vehicleId,year,mode){
   return {...x,calculatedAmount:Math.max(0,amount),allocationYears:Number(setting.years)||1};
  }).filter(x=>x.calculatedAmount>0);
 }
+function openProfitDetail(vehicleId,kind,year,mode){
+ const v=vehicle(vehicleId);if(!v)return;
+ const ledger=realCostLedger(vehicleId,year,mode).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const usageSections=['repostajes','mantenimientos','neumaticos','averias','baterias','accidentes','desgaste'];
+ const isUsage=x=>!isFixedRealCost(x)&&x.section!=='multas';
+ const usageRows=ledger.filter(isUsage),ownershipRows=ledger.filter(x=>isFixedRealCost(x));
+ let selected=ledger,title='Gastos asociados a '+vname(vehicleId),formula='Se muestran los gastos asociados a este vehículo dentro del periodo y criterio seleccionados.';
+ if(kind==='usage'){selected=usageRows;title='Gastos de utilización · '+vname(vehicleId);formula='Suma de combustible, mantenimiento, neumáticos, averías, baterías, accidentes, desgaste y otros costes variables incluidos.'}
+ if(kind==='ownership'){selected=ownershipRows;title='Costes de propiedad · '+vname(vehicleId);formula='Suma de seguros, ITV, impuestos y gastos fijos identificados.'}
+ const km=kilometresForPeriod(vehicleId,year),u=usageRows.reduce((a,x)=>a+x.calculatedAmount,0),o=ownershipRows.reduce((a,x)=>a+x.calculatedAmount,0),total=u+o;
+ if(['usageKm','ownershipKm','totalKm','km'].includes(kind)){
+  const numerator=kind==='usageKm'?u:kind==='ownershipKm'?o:kind==='totalKm'?total:null;
+  title=kind==='km'?'Kilómetros utilizados · '+vname(vehicleId):'Cálculo por kilómetro · '+vname(vehicleId);
+  formula=kind==='km'?'Kilómetros obtenidos exclusivamente de lecturas válidas de repostajes.':`${eur(numerator)} ÷ ${km===null?'sin kilómetros válidos':fmt(km)+' km'} = ${km>0?eur(numerator/km)+'/km':'no calculable'}.`;
+  selected=kind==='usageKm'?usageRows:kind==='ownershipKm'?ownershipRows:ledger;
+ }
+ const period=year==='all'?'Todo el historial':year;
+ const allocation=mode==='spread'?'Reparaciones extraordinarias repartidas según la configuración':'Reparaciones extraordinarias imputadas al año del pago';
+ let d=document.getElementById('profitDetailDialog');if(!d){d=document.createElement('dialog');d.id='profitDetailDialog';d.className='modal';document.body.appendChild(d)}
+ d.innerHTML=`<div class="modal-head"><div><small>RENTABILIDAD DEL VEHÍCULO · ${esc(period)}</small><h2>${esc(title)}</h2></div><button type="button" class="x" data-profit-close>×</button></div><div class="notice"><b>${esc(formula)}</b><br>Periodo: ${esc(period)}. ${esc(allocation)}. Registros incluidos: ${selected.length}.</div><div class="real-cost-table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Cálculo</th><th>Importe</th></tr></thead><tbody>${kind==='km'?odometerReadings(vehicleId).filter(x=>year==='all'||x.date.startsWith(year)).map(x=>`<tr><td>${esc(formatDateES(x.date)||'Sin fecha')}</td><td>Repostaje</td><td>Lectura de odómetro</td><td>Kilometraje registrado</td><td><b>${fmt(x.km)} km</b></td></tr>`).join('')||'<tr><td colspan="5">No hay lecturas de repostajes en este periodo.</td></tr>':selected.map(x=>`<tr><td>${esc(formatDateES(x.date)||'Sin fecha')}</td><td>${esc(x.label||x.section)}</td><td>${esc(x.description||x.label||'Gasto')}</td><td>${esc(auditFormula(x))}<br><button class="btn ghost small" data-profit-open-record="${esc(x.section)}" data-profit-record-id="${esc(x.recordId)}">Abrir registro original</button></td><td><b>${eur(x.calculatedAmount)}</b></td></tr>`).join('')||'<tr><td colspan="5">No hay gastos incluidos para este vehículo y periodo.</td></tr>'}</tbody></table></div><div class="modal-actions"><button class="btn ghost" data-profit-close>Cerrar</button></div>`;
+ d.showModal();d.querySelectorAll('[data-profit-close]').forEach(b=>b.onclick=()=>d.close());
+ d.querySelectorAll('[data-profit-open-record]').forEach(b=>b.onclick=()=>{const section=b.dataset.profitOpenRecord==='gastos-registros'?'gastos':b.dataset.profitOpenRecord,rec=(db[section]||[]).find(z=>z.id===b.dataset.profitRecordId);if(rec){d.close();detailState={k:section,id:rec.id};render()}});
+}
 function realCostSectionHTML(){
  const years=[...new Set(expenseLedger().map(x=>(x.date||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
  const vehicleOptions=db.vehiculos.map(v=>`<option value="${esc(v.id)}" ${realCostFilters.vehicle===v.id?'selected':''}>${esc(vname(v.id))}</option>`).join('');
@@ -1090,7 +1113,8 @@ function realCostSectionHTML(){
  const eligible=expenseLedger().filter(x=>!isExcludedFromVehicleCost(x)&&extraordinaryEligible(x)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const ranked=vehicles.filter(x=>x.totalKm!==null),usageRank=vehicles.filter(x=>x.usageKm!==null).sort((a,b)=>a.usageKm-b.usageKm);
  const max=Math.max(...ranked.map(x=>x.totalKm*100),1);
- const rows=vehicles.map((x,i)=>`<tr><td><b>${esc(x.name)}</b>${x.totalKm!==null&&i===0?'<small class="tag green" style="margin-left:6px">Menor coste completo</small>':''}</td><td>${x.km===null?'Sin datos':fmt(x.km)+' km'}</td><td>${eur(x.usage)}</td><td>${eur(x.ownership)}</td><td>${x.usageKm===null?'—':eur(x.usageKm)}</td><td>${x.ownershipKm===null?'—':eur(x.ownershipKm)}</td><td><b>${x.totalKm===null?'—':eur(x.totalKm)}</b></td></tr>`).join('');
+ const action=(x,kind,value)=>`<button type="button" class="btn ghost small profit-detail-btn" data-profit-action="${kind}" data-profit-vehicle="${esc(x.id)}" data-profit-year="${esc(year)}" data-profit-mode="${esc(mode)}">${value} ↗</button>`;
+ const rows=vehicles.map((x,i)=>`<tr><td>${action(x,'vehicle',esc(x.name))}${x.totalKm!==null&&i===0?'<small class="tag green" style="margin-left:6px">Menor coste completo</small>':''}</td><td>${x.km===null?'Sin datos':action(x,'km',fmt(x.km)+' km')}</td><td>${action(x,'usage',eur(x.usage))}</td><td>${action(x,'ownership',eur(x.ownership))}</td><td>${x.usageKm===null?'—':action(x,'usageKm',eur(x.usageKm))}</td><td>${x.ownershipKm===null?'—':action(x,'ownershipKm',eur(x.ownershipKm))}</td><td><b>${x.totalKm===null?'—':action(x,'totalKm',eur(x.totalKm))}</b></td></tr>`).join('');
  const simOptions=vehicles.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
  const yearNums=years.map(Number).filter(Number.isFinite),evolution=yearNums.length?yearNums.slice(0,6).sort((a,b)=>a-b).map(y=>{const current=realCostLedger('',String(y),mode).reduce((a,x)=>a+x.calculatedAmount,0),previous=realCostLedger('',String(y-1),mode).reduce((a,x)=>a+x.calculatedAmount,0);return {year:y,current,previous,delta:previous>0?(current-previous)/previous*100:null}}):[];
  const maxEvolution=Math.max(...evolution.map(x=>x.current),1);
@@ -1456,6 +1480,31 @@ function settingsView(){
  $("#resetAppIcon").onclick=()=>{const old=db.settings.customAppIcon;delete db.settings.customAppIcon;if(!save()){db.settings.customAppIcon=old;return}applyAppIcon(null);$("#iconPreview").src="./icons/icon-512.png";toast("Icono Lada Niva restaurado")};
  bind();
 }
+// Interacciones delegadas: evita perder los clics al regenerar la ficha o sus tarjetas.
+if(!window.__miGarajeInteractionsBound){
+ window.__miGarajeInteractionsBound=true;
+ document.addEventListener("click",e=>{
+  const profit=e.target.closest("[data-profit-action]");
+  if(profit){e.preventDefault();e.stopPropagation();openProfitDetail(profit.dataset.profitVehicle,profit.dataset.profitAction,profit.dataset.profitYear,profit.dataset.profitMode);return;}
+  const audit=e.target.closest("[data-audit-kind]");
+  if(audit){
+   const panel=audit.closest(".vehicle-financial-panel");
+   const vehicleCard=audit.closest("[data-card-detail]");
+   const vehicleId=panel?.dataset.vehicleId||(vehicleCard?.dataset.cardDetail||"").split(":")[1];
+   if(vehicleId){e.preventDefault();e.stopPropagation();openCostAudit(vehicleId,audit.dataset.auditKind);return;}
+  }
+  const card=e.target.closest("[data-card-detail]");
+  if(card&&!e.target.closest("button,a,input,select,textarea,summary,details,[data-edit],[data-del],[data-history]")){
+   const [k,id]=card.dataset.cardDetail.split(":");
+   if(k&&id){e.preventDefault();showDetail(k,id);}
+  }
+ },true);
+ document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-card-detail]")){
+   e.preventDefault();const [k,id]=e.target.dataset.cardDetail.split(":");if(k&&id)showDetail(k,id);
+  }
+ });
+}
 function iconFileToData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("No se pudo leer la imagen"));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("Imagen no válida"));img.onload=()=>{const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");const scale=Math.max(512/img.width,512/img.height),w=img.width*scale,h=img.height*scale;ctx.fillStyle="#101827";ctx.fillRect(0,0,512,512);ctx.drawImage(img,(512-w)/2,(512-h)/2,w,h);resolve(c.toDataURL("image/jpeg",.86))};img.src=reader.result};reader.readAsDataURL(file)})}
 function applyAppIcon(data){const src=data||"./icons/icon-512.png";const logo=$("#appLogo");if(logo)logo.innerHTML=`<img src="${src}" alt="Mi Garaje" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;const fav=document.querySelector('link[rel="icon"]');if(fav)fav.href=src;if(data){const m={name:"Mi Garaje",short_name:"Mi Garaje",start_url:"./",scope:"./",display:"standalone",background_color:"#f4f6fa",theme_color:"#101827",icons:[{src:data,sizes:"512x512",type:"image/jpeg",purpose:"any maskable"}]};const link=document.querySelector('link[rel="manifest"]');if(link){if(window._miGarajeManifestUrl)URL.revokeObjectURL(window._miGarajeManifestUrl);window._miGarajeManifestUrl=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));link.href=window._miGarajeManifestUrl}}else{const link=document.querySelector('link[rel="manifest"]');if(link)link.href="./manifest.webmanifest"}}
 
@@ -1475,11 +1524,9 @@ function bind(){
  });
  $$ ("[data-history]").forEach(b=>b.onclick=()=>vehicleHistory(b.dataset.history));
  $$ ("[data-detail]").forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.detail.split(":");showDetail(k,id)});
- $$ ("[data-card-detail]").forEach(card=>{
-  const open=()=>{const [k,id]=card.dataset.cardDetail.split(":");showDetail(k,id)};
-  card.addEventListener("click",e=>{if(e.target.closest("button,a,input,select,textarea,summary,details,[data-edit],[data-del],[data-history]"))return;open()});
-  card.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===card){e.preventDefault();open()}});
- });
+ // Las tarjetas se activan mediante delegación global para que sigan siendo
+ // pulsables aunque el contenido se vuelva a dibujar dinámicamente.
+ // (El manejador único está registrado fuera de bind()).
 }
 $("#recordForm").addEventListener("submit",submitForm);$("#closeModal").onclick=()=>$("#recordDialog").close();$("#cancelModal").onclick=()=>$("#recordDialog").close();
 $$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));$("#hamb").onclick=()=>$("#sidebar").classList.toggle("open");
