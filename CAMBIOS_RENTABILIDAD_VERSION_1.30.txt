@@ -1,0 +1,17 @@
+MI GARAJE — VERSIÓN 1.30
+
+Base: versión 1.29 (correcciones de formato de fechas y orden de registros confirmadas por el usuario).
+
+Novedades:
+- Nueva sección Rentabilidad y coste real dentro de Informes y rankings.
+- Filtros por vehículo y año o todo el historial.
+- Coste de utilización y coste total de propiedad por cada 100 km.
+- Coste mensual estimado.
+- Comparación entre vehículos y gráfica de coste por 100 km.
+- Configuración individual de gastos extraordinarios de 300 € o más: imputación completa en el año del pago o reparto de 2 a 10 años.
+- Los repartos se guardan en la base de datos local y forman parte de las copias de seguridad.
+- El cálculo no inventa kilómetros: exige dos lecturas de odómetro fechadas en el periodo; de lo contrario muestra datos insuficientes.
+- Versión visible en la barra superior y pie de la aplicación: 1.30.
+- Caché del service worker actualizada a v30.
+
+No se han modificado los registros de vehículos ni sus fechas.

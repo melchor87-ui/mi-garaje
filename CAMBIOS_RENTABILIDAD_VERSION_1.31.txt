@@ -1,0 +1,14 @@
+MI GARAJE — VERSIÓN 1.31
+Corrección de rentabilidad y coste real, basada en la versión 1.30 y conservando los cambios previos de fechas y orden.
+
+- Kilómetros por año: compara la última lectura anterior al 1 de enero con la última lectura del año. Evita calcular solo entre lecturas internas del año.
+- Lecturas duplicadas de odómetro en una misma fecha: conserva la lectura mayor para evitar sumar el mismo periodo varias veces.
+- Todo el historial: usa primera y última lectura válida, ordenadas por fecha.
+- Excluye multas/sanciones y gastos sin vehículo asociado del coste de uso y propiedad.
+- Los gastos generales asignados a un vehículo sí se consideran, salvo que sean multas.
+- Seguros: prorratea el importe anual por los días de cobertura que coinciden con el año seleccionado, cuando existen inicio y vencimiento válidos.
+- ITV, seguros e impuestos de circulación se clasifican como costes fijos; el resto de costes asociados al vehículo forman el coste de utilización.
+- Coste mensual del año actual: divide por los meses transcurridos; para años completos, por 12.
+- Reparaciones extraordinarias: se imputan al año del pago o se reparten individualmente entre 2 y 10 años. En todo el historial el importe total se cuenta una sola vez.
+- No se alteran los registros originales ni las lecturas del odómetro.
+- Versión visible 1.31 y caché PWA actualizada a v31.
