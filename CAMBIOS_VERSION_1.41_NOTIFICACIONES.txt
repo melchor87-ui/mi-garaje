@@ -1,0 +1,11 @@
+MI GARAJE 1.41 — NOTIFICACIONES
+
+- Añadido control para activar/desactivar notificaciones del navegador desde Calendario y avisos.
+- Avisos predeterminados: 60, 30, 7 y 1 día antes.
+- Se aplican a los eventos de calendario existentes: ITV, seguros, multas pendientes, garantías de baterías y mantenimientos con próxima fecha.
+- Se registra cada aviso emitido para evitar duplicados.
+- Comprobación al abrir la aplicación y al volver a ella.
+- Service Worker preparado para recibir eventos push y abrir la aplicación al pulsar una notificación.
+
+LIMITACIÓN IMPORTANTE
+Esta versión no puede enviar avisos cuando el navegador está completamente cerrado por sí sola. Para ello falta configurar un proveedor push, sus claves VAPID, almacenamiento de suscripciones y una función programada en un backend. El manejador push del Service Worker queda preparado, pero no existe todavía un servidor que envíe esos mensajes.
