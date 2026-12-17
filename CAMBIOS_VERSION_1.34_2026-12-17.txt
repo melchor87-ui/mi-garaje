@@ -1,0 +1,15 @@
+MI GARAJE - VERSION 1.34
+Fecha: 17/12/2026
+
+NOVEDADES
+- Exportación individual de vehículo desde su ficha: incluye datos completos, historial de todas las secciones vinculadas, fotografías y documentos adjuntos.
+- Importación de vehículo completo desde Copias de seguridad: añade el vehículo y sus registros sin reemplazar los datos existentes en el dispositivo.
+- Protección contra duplicados por matrícula normalizada; si ya existe, se detiene la importación sin modificar los datos.
+- Se conservan las relaciones entre el vehículo, sus registros y los gastos vinculados mediante identificadores nuevos.
+- Nuevo botón para restablecer Mi Garaje a valores de fábrica en Copias de seguridad.
+- El restablecimiento exige confirmación y escribir exactamente RESTABLECER DE FABRICA. Elimina los datos locales de este dispositivo, no las copias descargadas ni los datos de otros móviles.
+
+SEGURIDAD
+- Se recomienda descargar una copia completa antes de restablecer la aplicación.
+- Versión visible actualizada a 1.34.
+- Caché del Service Worker actualizada a mi-garaje-def-v34.

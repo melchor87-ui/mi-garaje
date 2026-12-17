@@ -1,0 +1,13 @@
+MI GARAJE · VERSIÓN 1.33
+Fecha: 17/12/2026
+
+- Se mantiene sin cambios el porcentaje de utilización general, anual y mensual.
+- Se reorganiza Rentabilidad y coste real con una tabla comparativa por vehículo.
+- Se separa coste de utilización €/km, coste de propiedad €/km y coste completo €/km.
+- Se añaden dos clasificaciones: vehículo más barato de utilizar y más económico en conjunto.
+- Se añade simulador de coste de recorrido basado en el coste de utilización histórico por km.
+- Se añade evolución anual del gasto frente al año anterior.
+- Se mantienen los ajustes para repartir reparaciones extraordinarias.
+- Se excluyen multas y gastos sin vehículo asignado del análisis por vehículo.
+- Los vehículos sin kilómetros válidos muestran los gastos, pero no se clasifican por €/km.
+- No se modifican los registros guardados.
