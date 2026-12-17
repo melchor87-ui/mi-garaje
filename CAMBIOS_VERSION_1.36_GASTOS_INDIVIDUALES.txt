@@ -1,0 +1,3 @@
+MI GARAJE · VERSIÓN 1.36
+
+Se incorpora en la ficha individual de cada vehículo un análisis económico con gastos de utilización, costes de propiedad, gasto total, kilómetros válidos, coste por km, desglose por categorías y detalle cronológico de cada gasto. Se mantienen exportación/importación de vehículo, restablecimiento de fábrica, porcentaje de utilización y comparativa global. No se modifican registros.

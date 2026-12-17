@@ -1,0 +1,8 @@
+MI GARAJE · VERSIÓN 1.37
+
+- Añadido desglose interactivo de gastos en la ficha individual de cada vehículo.
+- Los totales de utilización, propiedad y gasto total abren el listado de registros incluidos.
+- Las categorías y los importes individuales permiten consultar el origen.
+- Cada línea muestra la fórmula o el importe registrado y permite abrir el registro original.
+- Se conserva el resto de funciones de la versión 1.36.
+- Caché del Service Worker: mi-garaje-def-v37.

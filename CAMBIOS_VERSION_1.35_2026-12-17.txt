@@ -1,0 +1,8 @@
+MI GARAJE - VERSION 1.35
+Fecha: 17/12/2026
+
+CORRECCION
+- El botón «Exportar vehículo completo» se muestra ahora en el detalle completo del vehículo, que es la pantalla abierta al pulsar una tarjeta del garaje.
+- La exportación utiliza el identificador del vehículo abierto y conserva la ficha, los registros asociados y sus documentos/fotografías incluidos en los datos.
+- Se mantiene también el acceso desde la vista de historial del vehículo.
+- Versión visible actualizada a 1.35 y caché del Service Worker a mi-garaje-def-v35.

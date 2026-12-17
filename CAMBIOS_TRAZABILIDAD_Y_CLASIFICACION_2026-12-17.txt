@@ -1,0 +1,20 @@
+MI GARAJE · VERSIÓN 1.38
+
+Correcciones de auditoría económica:
+- La clasificación de costes de propiedad y utilización utiliza ahora el mismo criterio en la ficha individual y en la comparativa de rentabilidad.
+- Los gastos fijos identificables (seguros, ITV, impuestos, tasas anuales, garaje y aparcamiento fijo) se clasifican de forma coherente.
+- La fecha de inicio y vencimiento de pólizas admite tanto AAAA-MM-DD como DD/MM/AAAA para el prorrateo anual.
+- La explicación de cada movimiento utiliza los campos reales del registro original (combustible, mantenimiento, ITV, seguro, neumáticos y otros).
+- Al pulsar el importe de una fila del detalle se abre la trazabilidad de ese registro concreto, no la suma de toda su categoría.
+- La trazabilidad histórica aclara que no aplica prorrateos anuales ni reparto de reparaciones extraordinarias.
+
+Comprobaciones realizadas:
+- Sintaxis JavaScript comprobada con node --check.
+- Datos reales de la copia del 17/12/2026: 22 movimientos económicos con importe positivo; 5 repostajes, 8 ITV, 7 seguros y 2 facturas de neumáticos.
+- Los dos gastos de neumáticos enlazados se contabilizan una sola vez cada uno y conservan el identificador del registro de neumático para abrir su ficha original.
+- Total histórico calculado con esos registros: 2.382,82 €.
+- No se han modificado los datos JSON del usuario.
+
+Pendiente de certificación:
+- Prueba completa de interacción en navegador con la copia real importada.
+- Pruebas visuales en móvil y comprobación del despliegue en GitHub Pages/Netlify.
