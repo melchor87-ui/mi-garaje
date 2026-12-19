@@ -1,0 +1,14 @@
+MI GARAJE — VERSIÓN 1.42
+Herramientas de extracción e importación por apartado
+
+- Añadido en los apartados de vehículos, mantenimientos, repostajes, ITV, seguros, neumáticos, gastos, baterías, averías, accidentes, desgaste y multas el panel «Documentos y extracción».
+- «Extraer con ChatGPT» abre ChatGPT con instrucciones específicas para el tipo de documento del apartado.
+- Las instrucciones exigen JSON válido, no inventar datos, conservar campos legibles y usar la estructura compatible con el importador de Mi Garaje.
+- «Importar JSON» permite seleccionar el archivo desde el propio apartado y muestra la revisión editable antes de confirmar.
+- La importación mantiene la protección existente: no sustituye registros actuales y omite posibles duplicados.
+- Se conserva el importador universal general.
+- Actualizada la caché del Service Worker a mi-garaje-def-v42.
+
+Notas:
+- La apertura de ChatGPT depende de Android/navegador y de que el enlace universal sea atendido por la app o por la web. El documento debe adjuntarse manualmente en ChatGPT.
+- La extracción automática de documentos y la exactitud del JSON deben validarse con documentos reales de cada clase.

@@ -130,6 +130,7 @@ function home(){
 }
 function vehiclesView(){
  $("#view").innerHTML=head("TUS VEHÍCULOS","Mi garaje","Registra cada coche una vez. Los demás apartados se vinculan a su ficha.",`<button class="btn primary" data-add="vehiculos">＋ Añadir vehículo</button>`)+
+ sectionImportControls("vehiculos")+
  (db.vehiculos.length?`<div class="vehicle-grid">${db.vehiculos.map(vehicleCard).join("")}</div>`:empty("🚘","Todavía no tienes vehículos","Crea la ficha del primero para empezar.",`<button class="btn primary" data-add="vehiculos">＋ Añadir vehículo</button>`));
  bind();
 }
@@ -154,11 +155,58 @@ function sortSectionRecords(k,rows){
   return (ascending?da-dbb:dbb-da)||String(a.id||"").localeCompare(String(b.id||""));
  });
 }
+
+function sectionImportPrompt(k){
+ const common=`Eres el extractor documental de la aplicación Mi Garaje. Analiza el documento adjunto (PDF o fotografías) y devuelve ÚNICAMENTE un JSON válido, sin Markdown ni explicaciones fuera del JSON. No inventes datos: si un campo no aparece o no se lee, usa "" o null. Conserva importes y fechas exactamente; normaliza fechas a YYYY-MM-DD. No confundas matrícula con bastidor. Si hay varias páginas, revísalas todas. Si hay varias líneas, conceptos o coberturas, conserva el detalle en observaciones o campos disponibles. Incluye la matrícula y/o bastidor para vincular el registro. No generes registros duplicados.`;
+ const fieldList=(schemas[k]||[]).map(x=>`${x[0]} (${x[1]})`).join(", ");
+ const instructions={
+ vehiculos:`Identifica si es ficha técnica, permiso de circulación o ambos. Extrae marca, modelo, variante/versión, matrícula, bastidor, fecha de primera matriculación, combustible, cilindrada, potencia, plazas, masas/medidas y demás datos visibles. En el JSON usa tipo_documento "documentacion_vehiculo" y objeto vehiculo con marca, modelo, matricula, bastidor, fecha_primera_matriculacion, combustible, cilindrada_cc, potencia_cv, ano, color. No inventes campos técnicos.`,
+ mantenimientos:`Extrae fecha, matrícula, km, trabajos realizados, piezas/materiales, cantidades, referencias, mano de obra, taller/proveedor e importes. Separa materiales y mano de obra cuando estén diferenciados. Usa tipo_documento "factura_mantenimiento" y documento con fecha, kilometros, categoria, descripcion, materiales_eur, mano_obra_eur, proveedor, observaciones.`,
+ repostajes:`Extrae fecha, matrícula si aparece, estación, combustible, litros, precio por litro, total y kilómetros solo si constan. No calcules kilómetros ni litros. Usa tipo_documento "factura_combustible" y documento con fecha, kilometros, litros, precio_litro, estacion, total_eur.`,
+ itv:`Extrae matrícula, bastidor si aparece, fecha de inspección, próxima ITV, kilometraje, resultado, estación, número de informe, tipo de inspección, tarifa, defectos y calificación. Transcribe defectos individualmente. Usa tipo_documento "itv" y objeto itv con fecha_inspeccion, fecha_proxima_itv, kilometraje_km, resultado, estacion, numero_informe, tipo_inspeccion, tarifa_eur, defectos, observaciones.`,
+ seguros:`Extrae aseguradora, número de póliza, modalidad, fechas de vigencia, prima total anual, forma de pago, franquicia, coberturas, límites, exclusiones y teléfonos de asistencia/siniestros. Distingue incluido, excluido y no indicado. Usa el esquema detallado: formato "mi_garaje_importacion", version_esquema "1.0", tipo_documento "seguro", documento_origen, vehiculo {matricula,bastidor,marca,modelo}, seguro {aseguradora:{nombre}, numero_poliza, modalidad, vigencia:{inicio,fin}, importe:{prima_total_anual}, coberturas:[{nombre,incluida,detalle,limites}], exclusiones_principales:[], contactos:{asistencia_viaje_telefono,siniestros_telefono}}, instrucciones_importacion y observaciones_importacion. La prima debe ir en seguro.importe.prima_total_anual.`,
+ neumaticos:`Extrae fecha de factura/montaje, matrícula, km, marca, modelo, medida, índice de carga/velocidad, cantidad, posición/eje, precio y proveedor. Usa tipo_documento "factura_neumaticos" y documento con fecha, kilometros, marca, modelo, medida, cantidad, posicion, total_eur, proveedor, detalle.`,
+ baterias:`Extrae fecha, matrícula, km, marca, modelo, tecnología, voltaje, capacidad Ah, referencia, garantía, proveedor e importe. Usa tipo_documento "factura_bateria" y documento con fecha, kilometros, marca, modelo, tecnologia, voltaje, capacidad_ah, referencia, garantia, precio, proveedor, descripcion.`,
+ averias:`Extrae fecha, matrícula, km, síntomas, diagnóstico, reparación, piezas, taller, coste y estado. No conviertas una sospecha en diagnóstico confirmado. Usa tipo_documento "averia" y documento con fecha, kilometros, sintomas, diagnostico, reparacion, coste, taller, estado, observaciones.`,
+ accidentes:`Extrae fecha, matrícula, lugar, vehículos/partes implicadas, descripción, daños, aseguradora, número de expediente, estado y costes si aparecen. Usa tipo_documento "accidente" y documento con fecha, descripcion, lugar, danos, aseguradora, expediente, estado, coste, observaciones.`,
+ desgaste:`Extrae componente, fecha de sustitución, matrícula, km, marca, modelo, referencia, posición, precio y duración solo si aparece. Usa tipo_documento "desgaste" y documento con fecha, kilometros, componente, marca, modelo, referencia, posicion, precio, observaciones.`,
+ gastos:`Clasifica la factura según su contenido. Extrae proveedor, fecha, matrícula si consta, concepto, base imponible, IVA, total y observaciones. Si es claramente mantenimiento, neumáticos, batería o combustible, indícalo con tipo_documento correspondiente; si no, usa "factura_gasto" y documento con fecha, categoria, descripcion, proveedor, base_imponible_eur, iva_eur, total_eur, observaciones.`,
+ multas:`Extrae fecha, matrícula, organismo, motivo/infracción, importe original, descuento, importe pagado, puntos, fecha límite, estado y número de expediente. Usa tipo_documento "multa" y documento con fecha, organismo, motivo, originalAmount, discount, paidAmount, points, deadline, status, expediente, observaciones.`
+ };
+ const target=k==="vehiculos"?"ficha técnica o permiso de circulación":(names[k]||k);
+ return `${common}\n\nAPARTADO DE DESTINO: ${target}.\n${instructions[k]||"Extrae los datos relevantes del documento y usa tipo_documento adecuado para el importador Mi Garaje."}\n\nFORMATO DE SALIDA OBLIGATORIO: ${k==="seguros"?'devuelve el esquema detallado de póliza indicado, con formato "mi_garaje_importacion", version_esquema "1.0", tipo_documento "seguro", vehiculo y seguro. La prima anual debe ir en seguro.importe.prima_total_anual.':k==="itv"?'devuelve el formato especial indicado con formato "mi_garaje_importacion", version_esquema "1.0", tipo_documento "itv", vehiculo e itv.':`devuelve un objeto con formato "mi_garaje_importacion", version_esquema "1.0" y un array en la raíz llamado "${k}" que contenga los registros usando EXACTAMENTE estas claves internas: ${fieldList||"las claves del apartado"}.`} No uses un objeto "documento" en lugar del array cuando se exige array. No añadas claves desconocidas como sustituto de los campos requeridos. Devuelve un único objeto JSON completo.`;
+}
+function sectionImportControls(k){
+ return `<section class="panel section-document-tools"><h3>Documentos y extracción</h3><p class="muted">Prepara las instrucciones adecuadas para este apartado o importa directamente el JSON que hayas generado.</p><div class="actions"><button class="btn primary" data-extract-chatgpt="${k}">✦ Extraer con ChatGPT</button><button class="btn ghost" data-import-json-section="${k}">＋ Importar JSON</button></div><input type="file" accept=".json,application/json" data-section-json-input="${k}" hidden></section>`;
+}
+function showSectionImportReview(raw, feedbackTarget){
+ const preview=importPreviewData(raw);
+ let dialog=$("#importReviewDialog");
+ if(!dialog){dialog=document.createElement("dialog");dialog.id="importReviewDialog";dialog.className="modal import-review";dialog.innerHTML=`<form method="dialog" id="importReviewForm"><div class="modal-head"><div><small>IMPORTACIÓN SEGURA</small><h2>Revisar datos antes de guardar</h2></div><button type="button" class="x" id="closeImportReview" aria-label="Cerrar">×</button></div><div id="importReviewSummary" class="notice"></div><p class="muted">Puedes editar el JSON antes de importarlo. No se guardará nada hasta pulsar «Confirmar importación».</p><label class="field">Datos que se van a importar<textarea id="importReviewJson" rows="16" spellcheck="false"></textarea></label><div class="modal-actions"><button type="button" class="btn ghost" id="cancelImportReview">Cancelar</button><button type="button" class="btn primary" id="confirmImportReview">Confirmar importación</button></div></form>`;document.body.appendChild(dialog);}
+ const summary=preview.planned.reduce((a,x)=>(a[x.section]=(a[x.section]||0)+1,a),{});
+ $("#importReviewSummary").innerHTML=`<b>${preview.planned.length} registro(s) nuevo(s) preparados.</b> ${preview.duplicates} posible(s) duplicado(s) omitido(s). ${preview.invalid} fila(s) no válida(s) ignorada(s).<br>${Object.entries(summary).map(([k,n])=>`${esc(names[k]||k)}: ${n}`).join(" · ")}<br><span>Los datos existentes no se reemplazan.</span>`;
+ $("#importReviewJson").value=JSON.stringify(adaptUniversalImport(raw),null,2);
+ const close=()=>dialog.close();
+ $("#closeImportReview").onclick=close;$("#cancelImportReview").onclick=close;
+ $("#confirmImportReview").onclick=async()=>{
+  try{
+   const edited=JSON.parse($("#importReviewJson").value),checked=importPreviewData(edited);
+   if(!confirm(`Se añadirán ${checked.planned.length} registros nuevos. Se omitirán ${checked.duplicates} duplicados. ¿Guardar ahora?`))return;
+   const result=await commitUniversalImport(checked.planned);
+   if(feedbackTarget)feedbackTarget.textContent=`Importación terminada: ${result.added} añadido(s), ${checked.duplicates} duplicado(s) omitido(s), ${result.unlinked} pendiente(s) de vincular a un vehículo.`;
+   close();toast(`Importados ${result.added}; duplicados omitidos ${checked.duplicates}`);
+   if(current==="importar")importView();else render();
+  }catch(err){alert(err.message||"No se pudo completar la importación.");}
+ };
+ dialog.showModal();
+}
+
 function recordsView(k){
  let rows=db[k]||[],desc=descriptions[k]||"";
  $("#view").innerHTML=head("MI GARAJE",names[k],desc,`<button class="btn primary" data-add="${k}">＋ Nuevo registro</button>`)+
+ (schemas[k]?sectionImportControls(k):"")+
  (rows.length?`<div class="item-list">${sortSectionRecords(k,rows).map(r=>recordCard(k,r)).join("")}</div>`:empty(icons[k]||"＋","Todavía no hay registros",`Añade el primer registro de ${names[k].toLowerCase()}.`,`<button class="btn primary" data-add="${k}">＋ Nuevo registro</button>`));
- if(k==="gastos"){renderExpensesSummary();return;}
+ if(k==="gastos"){renderExpensesSummary();$("#view").insertAdjacentHTML("afterbegin",sectionImportControls(k));bind();return;}
  if(k==="repostajes")$("#view").insertAdjacentHTML("beforeend",fuelSummary());
  if(k==="desgaste")$("#view").insertAdjacentHTML("beforeend",wearStatsHTML());
  if(k==="seguros")$("#view").insertAdjacentHTML("beforeend",insuranceComparator());
@@ -1544,6 +1592,20 @@ function applyAppIcon(data){const src=data||"./icons/icon-512.png";const logo=$(
 function bind(){
  $$ ("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  $$ ("[data-add]").forEach(b=>b.onclick=()=>openForm(b.dataset.add));
+ $$("[data-extract-chatgpt]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.extractChatgpt,prompt=sectionImportPrompt(k),url="https://chatgpt.com/?q="+encodeURIComponent(prompt);
+  window.open(url,"_blank","noopener");
+ });
+ $$("[data-import-json-section]").forEach(b=>b.onclick=()=>{
+  const input=$(`[data-section-json-input="${b.dataset.importJsonSection}"]`);
+  if(input)input.click();
+ });
+ $$("[data-section-json-input]").forEach(input=>input.onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{const raw=JSON.parse(await f.text());showSectionImportReview(raw,$("#view .section-document-tools .muted"));}
+  catch(err){alert(err.message||"No se pudo leer el JSON.");}
+  e.target.value="";
+ });
  $$ ("[data-edit]").forEach(b=>b.onclick=()=>{let [k,id]=b.dataset.edit.split(":");openForm(k,id)});
  $$ ("[data-del]").forEach(b=>b.onclick=async()=>{
   let [k,id]=b.dataset.del.split(":");const linked=k==="vehiculos"?Object.keys(schemas).filter(x=>x!=="vehiculos").reduce((n,x)=>n+(db[x]||[]).filter(r=>r.vehicleId===id).length,0):0;
