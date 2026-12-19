@@ -1,0 +1,5 @@
+VERSIÓN 1.44 – ENTREGA OBLIGATORIA DE JSON
+
+Se refuerzan las instrucciones de extracción de documentos en todos los apartados. ChatGPT debe generar y adjuntar un archivo descargable .json con el objeto completo compatible con el importador de Mi Garaje. No es suficiente con explicar los datos, ofrecer una plantilla o describir cómo sería el JSON. Si no puede adjuntar un archivo, debe mostrar el JSON completo en un único bloque de código como alternativa.
+
+Se mantienen los esquemas específicos por apartado y las instrucciones de no inventar datos.
