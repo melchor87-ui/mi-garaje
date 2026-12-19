@@ -1221,7 +1221,7 @@ function realCostSectionHTML(){
  const ranked=vehicles.filter(x=>x.totalKm!==null),usageRank=vehicles.filter(x=>x.usageKm!==null).sort((a,b)=>a.usageKm-b.usageKm);
  const max=Math.max(...ranked.map(x=>x.totalKm*100),1);
  const action=(x,kind,value)=>`<button type="button" class="btn ghost small profit-detail-btn" data-profit-action="${kind}" data-profit-vehicle="${esc(x.id)}" data-profit-year="${esc(year)}" data-profit-mode="${esc(mode)}">${value} ↗</button>`;
- const rows=vehicles.map((x,i)=>{const v=vehicle(x.id);return `<article class="profit-vehicle-card"><div class="profit-vehicle-head">${v?vehicleThumb(v):'<span class="rank-car-placeholder">🚘</span>'}<div class="profit-vehicle-name">${action(x,'vehicle',`<b>${esc(x.name)}</b>`)}<small>${esc(v?.plate||'Matrícula no indicada')}</small>${x.totalKm!==null&&i===0?'<span class="tag green">Menor coste completo</span>':''}</div><span class="profit-total-pill">${x.totalKm===null?'—':eur(x.totalKm)+'/km'}</span></div><div class="profit-vehicle-metrics"><div class="profit-metric"><small>Kilómetros</small><b>${x.km===null?'Sin datos':action(x,'km',fmt(x.km)+' km')}</b></div><div class="profit-metric">${action(x,'usage',`<small>Gasto uso</small><b>${eur(x.usage)}</b>`)}</div><div class="profit-metric">${action(x,'ownership',`<small>Gasto propiedad</small><b>${eur(x.ownership)}</b>`)}</div><div class="profit-metric">${x.usageKm===null?'<small>Uso €/km</small><b>—</b>':action(x,'usageKm',`<small>Uso €/km</small><b>${eur(x.usageKm)}</b>`)}</div><div class="profit-metric">${x.ownershipKm===null?'<small>Propiedad €/km</small><b>—</b>':action(x,'ownershipKm',`<small>Propiedad €/km</small><b>${eur(x.ownershipKm)}</b>`)}</div><div class="profit-metric">${x.totalKm===null?'<small>Total €/km</small><b>—</b>':action(x,'totalKm',`<small>Total €/km</small><b>${eur(x.totalKm)}</b>`)}</div></div></article>`}).join('');
+ const rows=vehicles.map((x,i)=>{const v=vehicle(x.id);return `<article class="profit-vehicle-card" data-profit-card="${esc(x.id)}" role="button" tabindex="0" aria-label="Ver todos los gastos de ${esc(x.name)}"><div class="profit-vehicle-head">${v?vehicleThumb(v):'<span class="rank-car-placeholder">🚘</span>'}<div class="profit-vehicle-name">${action(x,'vehicle',`<b>${esc(x.name)}</b>`)}<small>${esc(v?.plate||'Matrícula no indicada')}</small>${x.totalKm!==null&&i===0?'<span class="tag green">Menor coste completo</span>':''}</div><span class="profit-total-pill">${x.totalKm===null?'—':eur(x.totalKm)+'/km'}</span></div><div class="profit-vehicle-metrics"><div class="profit-metric"><small>Kilómetros</small><b>${x.km===null?'Sin datos':action(x,'km',fmt(x.km)+' km')}</b></div><div class="profit-metric">${action(x,'usage',`<small>Gasto uso</small><b>${eur(x.usage)}</b>`)}</div><div class="profit-metric">${action(x,'ownership',`<small>Gasto propiedad</small><b>${eur(x.ownership)}</b>`)}</div><div class="profit-metric">${x.usageKm===null?'<small>Uso €/km</small><b>—</b>':action(x,'usageKm',`<small>Uso €/km</small><b>${eur(x.usageKm)}</b>`)}</div><div class="profit-metric">${x.ownershipKm===null?'<small>Propiedad €/km</small><b>—</b>':action(x,'ownershipKm',`<small>Propiedad €/km</small><b>${eur(x.ownershipKm)}</b>`)}</div><div class="profit-metric">${x.totalKm===null?'<small>Total €/km</small><b>—</b>':action(x,'totalKm',`<small>Total €/km</small><b>${eur(x.totalKm)}</b>`)}</div></div></article>`}).join('');
  const simOptions=vehicles.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
  const yearNums=years.map(Number).filter(Number.isFinite),evolution=yearNums.length?yearNums.slice(0,6).sort((a,b)=>a-b).map(y=>{const current=realCostLedger('',String(y),mode).reduce((a,x)=>a+x.calculatedAmount,0),previous=realCostLedger('',String(y-1),mode).reduce((a,x)=>a+x.calculatedAmount,0);return {year:y,current,previous,delta:previous>0?(current-previous)/previous*100:null}}):[];
  const maxEvolution=Math.max(...evolution.map(x=>x.current),1);
@@ -1593,6 +1593,12 @@ if(!window.__miGarajeInteractionsBound){
  document.addEventListener("click",e=>{
   const profit=e.target.closest("[data-profit-action]");
   if(profit){e.preventDefault();e.stopPropagation();openProfitDetail(profit.dataset.profitVehicle,profit.dataset.profitAction,profit.dataset.profitYear,profit.dataset.profitMode);return;}
+  const profitCard=e.target.closest("[data-profit-card]");
+  if(profitCard&&!e.target.closest("button,a,input,select,textarea,summary,details")){
+   e.preventDefault();e.stopPropagation();
+   const filters={year:document.querySelector("#realCostYear")?.value||"all",mode:document.querySelector("#realCostMode")?.value||"paid"};
+   openProfitDetail(profitCard.dataset.profitCard,"vehicle",filters.year,filters.mode);return;
+  }
   const audit=e.target.closest("[data-audit-kind]");
   if(audit){
    const panel=audit.closest(".vehicle-financial-panel");
@@ -1607,6 +1613,9 @@ if(!window.__miGarajeInteractionsBound){
   }
  },true);
  document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-profit-card]")){
+   e.preventDefault();const year=document.querySelector("#realCostYear")?.value||"all",mode=document.querySelector("#realCostMode")?.value||"paid";openProfitDetail(e.target.dataset.profitCard,"vehicle",year,mode);return;
+  }
   if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-card-detail]")){
    e.preventDefault();const [k,id]=e.target.dataset.cardDetail.split(":");if(k&&id)showDetail(k,id);
   }

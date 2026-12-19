@@ -170,26 +170,6 @@
 }
 
 
-.insurance-compare-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:11px}
-.insurance-compare-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
-.insurance-compare-head{display:flex;align-items:center;gap:9px;min-width:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.insurance-compare-head .rank-car-photo,.insurance-compare-head .rank-car-placeholder{width:55px;height:43px;flex:0 0 55px;object-fit:contain;background:#f1f4f8;border-radius:8px}
-.insurance-compare-title{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-.insurance-compare-title b,.insurance-compare-title small{overflow-wrap:anywhere}
-.insurance-compare-title b{font-size:12px}.insurance-compare-title small{font-size:9px;color:var(--muted)}
-.insurance-premium{flex:0 0 auto;font-size:12px;color:#176d48;background:#e8f7ef;padding:7px;border-radius:8px}
-.insurance-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
-.insurance-summary-grid>div{min-width:0;padding:8px;background:#f7f9fc;border-radius:8px}
-.insurance-summary-grid small,.insurance-summary-grid b{display:block;overflow-wrap:anywhere}
-.insurance-summary-grid small{font-size:9px;color:var(--muted)}.insurance-summary-grid b{font-size:10px;margin-top:3px}
-.insurance-cover-details{border-top:1px solid var(--line);padding-top:8px}
-.insurance-cover-details summary{cursor:pointer;font-size:10px;font-weight:750;color:#2859a9}
-.insurance-cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
-.insurance-cover-grid>div{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-width:0;padding:7px;background:#f7f9fc;border-radius:7px}
-.insurance-cover-grid span,.insurance-cover-grid b{font-size:9px;overflow-wrap:anywhere}
-@media(max-width:680px){.insurance-compare-list{grid-template-columns:minmax(0,1fr)}.insurance-compare-card{padding:10px}.insurance-cover-grid{grid-template-columns:1fr}}
-
-
 /* v1.47 corrección móvil: tarjetas visibles y sin desbordamiento */
 .profit-vehicle-list,.insurance-compare-list{width:100%;min-width:0;box-sizing:border-box}
 .profit-vehicle-card,.insurance-compare-card{width:100%;box-sizing:border-box}
@@ -200,3 +180,8 @@
  .profit-vehicle-head,.insurance-compare-head{flex-wrap:wrap;}
  .profit-total-pill,.insurance-premium{margin-left:auto;}
 }
+
+/* v1.48: tarjetas de rentabilidad completas clicables */
+.profit-vehicle-card[data-profit-card]{cursor:pointer;transition:border-color .15s,transform .15s}
+.profit-vehicle-card[data-profit-card]:hover{border-color:var(--accent,#477bd1)}
+.profit-vehicle-card[data-profit-card]:focus-visible{outline:2px solid var(--accent,#477bd1);outline-offset:2px}

@@ -1,0 +1,9 @@
+MI GARAJE — VERSIÓN 1.48
+
+- Se conserva el diseño de tarjetas de la comparativa de rentabilidad.
+- Cada tarjeta de vehículo abre el detalle con todos los gastos asociados, respetando el periodo y el criterio de reparaciones seleccionado.
+- Se mantienen los botones de desglose por métrica (km, utilización, propiedad y costes por km).
+- Se conserva la tabla original del comparador de seguros; no se sustituye por tarjetas.
+- Se actualiza la versión visible y la caché del service worker para evitar servir archivos antiguos.
+
+Comprobaciones realizadas: validación sintáctica de app.js con Node; verificación de presencia de atributos y manejadores de clic/teclado; comprobación de que el comparador de pólizas sigue generando una tabla HTML.
