@@ -1,0 +1,7 @@
+MI GARAJE v1.46 — PROTOCOLO DE EXTRACCIÓN DE SEGUROS
+
+Se amplían las instrucciones que se envían a ChatGPT desde «Extraer con ChatGPT» en el apartado Seguros.
+
+Incluye revisión de todas las páginas y suplementos; separación entre matrícula, bastidor y número de póliza; criterio explícito de vinculación cuando el usuario confirme una matrícula distinta; búsqueda obligatoria del total anual y conciliación del desglose; tratamiento seguro de pagos fraccionados; vigencia; aseguradora frente a mediador; coberturas contratadas frente a opcionales; franquicias; contactos; trazabilidad; esquema JSON estricto y entrega obligatoria de archivo .json.
+
+No se han modificado el importador, los datos existentes ni el sistema de notificaciones.

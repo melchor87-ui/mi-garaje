@@ -1,0 +1,13 @@
+MI GARAJE 1.45 — INSTRUCCIONES PRECISAS PARA EXTRAER PÓLIZAS
+
+Se refuerzan las instrucciones del botón «Extraer con ChatGPT» en el apartado Seguros.
+
+- Identificación estricta de matrícula: transcripción literal, contraste entre páginas y prohibición de sustituirla por número de póliza/bastidor u otra matrícula.
+- Precio anual: búsqueda obligatoria en todas las páginas y documentos asociados, distinguiendo prima neta, impuestos, total anual y cuotas fraccionadas.
+- La prima total anual debe entregarse como número JSON en seguro.importe.prima_total_anual; null únicamente si no es verificable.
+- Si hay fraccionamiento, solo sumar cuotas cuando el número de cuotas y su periodicidad estén confirmados; documentar el cálculo.
+- Fechas de vigencia separadas de emisión/pago.
+- Coberturas diferenciadas en incluida=true/false/null y exclusiones explícitas separadas de datos no indicados.
+- Verificación final de matrícula, prima anual, fechas y estructura antes de generar el archivo JSON descargable.
+
+No se han modificado los cálculos ni la gestión de notificaciones.
