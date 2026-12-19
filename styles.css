@@ -188,3 +188,15 @@
 .insurance-cover-grid>div{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-width:0;padding:7px;background:#f7f9fc;border-radius:7px}
 .insurance-cover-grid span,.insurance-cover-grid b{font-size:9px;overflow-wrap:anywhere}
 @media(max-width:680px){.insurance-compare-list{grid-template-columns:minmax(0,1fr)}.insurance-compare-card{padding:10px}.insurance-cover-grid{grid-template-columns:1fr}}
+
+
+/* v1.47 corrección móvil: tarjetas visibles y sin desbordamiento */
+.profit-vehicle-list,.insurance-compare-list{width:100%;min-width:0;box-sizing:border-box}
+.profit-vehicle-card,.insurance-compare-card{width:100%;box-sizing:border-box}
+@media (max-width:680px){
+ .profit-vehicle-list,.insurance-compare-list{display:grid;grid-template-columns:minmax(0,1fr);}
+ .profit-vehicle-card,.insurance-compare-card{max-width:100%;}
+ .profit-vehicle-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .profit-vehicle-head,.insurance-compare-head{flex-wrap:wrap;}
+ .profit-total-pill,.insurance-premium{margin-left:auto;}
+}

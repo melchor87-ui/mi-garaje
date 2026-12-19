@@ -1,0 +1,9 @@
+MI GARAJE 1.47 — CORRECCIÓN DE DISTRIBUCIÓN MÓVIL
+
+- Se conserva el cambio de Rentabilidad: tarjetas por vehículo en lugar de la tabla horizontal.
+- Se conserva el cambio del comparador de pólizas: una tarjeta por póliza con coberturas desplegables.
+- Se actualiza la versión visible a 1.47 en cabecera y pie.
+- Se cambia el identificador de caché del service worker para forzar la instalación de los archivos 1.47 y retirar la caché anterior v1.46.
+- Se refuerza el CSS móvil para que las tarjetas ocupen el ancho disponible y las métricas de rentabilidad se distribuyan en dos columnas.
+
+Verificación realizada: comparación del ZIP v1.46 base con el ZIP v1.47; comprobación de las plantillas HTML generadas en app.js y reglas CSS responsive; comprobación sintáctica de app.js con Node.js. No se ha realizado una prueba visual en un teléfono físico.
