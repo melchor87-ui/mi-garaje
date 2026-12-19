@@ -1,0 +1,6 @@
+VERSION 1.47 - AJUSTE DE USABILIDAD
+
+- Se conserva la estética de tarjetas de la comparativa de rentabilidad introducida en 1.47.
+- Se recupera el acceso al detalle de gastos desde el nombre de cada vehículo. Al pulsarlo abre el desglose de todos los gastos asociados al vehículo para el periodo y criterio seleccionados.
+- Se restaura el comparador de seguros en su formato anterior de tabla, con coberturas en filas y pólizas en columnas.
+- Se mantienen los datos, cálculos, filtros y resto de funciones de la versión 1.47.
