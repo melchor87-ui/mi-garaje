@@ -1594,7 +1594,16 @@ function bind(){
  $$ ("[data-add]").forEach(b=>b.onclick=()=>openForm(b.dataset.add));
  $$("[data-extract-chatgpt]").forEach(b=>b.onclick=()=>{
   const k=b.dataset.extractChatgpt,prompt=sectionImportPrompt(k),url="https://chatgpt.com/?q="+encodeURIComponent(prompt);
-  window.open(url,"_blank","noopener");
+  // En Android WebView algunos entornos bloquean window.open; usar primero
+  // una navegación iniciada directamente por el toque y, si no hay ventana,
+  // abrir ChatGPT en la pestaña actual para evitar que el botón no haga nada.
+  const link=document.createElement("a");
+  link.href=url;link.target="_blank";link.rel="noopener";
+  document.body.appendChild(link);
+  let opened=false;
+  try{const popup=window.open(url,"_blank");opened=!!popup;}catch(_){}
+  link.remove();
+  if(!opened)window.location.href=url;
  });
  $$("[data-import-json-section]").forEach(b=>b.onclick=()=>{
   const input=$(`[data-section-json-input="${b.dataset.importJsonSection}"]`);

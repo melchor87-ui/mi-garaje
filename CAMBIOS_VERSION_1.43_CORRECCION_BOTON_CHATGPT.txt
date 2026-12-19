@@ -1,0 +1,9 @@
+MI GARAJE — VERSIÓN 1.43
+Corrección de apertura de ChatGPT desde «Extraer con ChatGPT».
+
+- Se ha eliminado la dependencia exclusiva de window.open con noopener.
+- Se intenta abrir ChatGPT desde el toque del usuario.
+- Si el entorno Android/WebView bloquea la ventana emergente, se navega a ChatGPT en la pestaña actual como alternativa.
+- Se actualiza la caché del Service Worker a mi-garaje-def-v43.
+
+Nota: el comportamiento de abrir la aplicación ChatGPT instalada depende de Android y de la asociación de enlaces del dispositivo. El enlace web de ChatGPT es el destino de respaldo.
