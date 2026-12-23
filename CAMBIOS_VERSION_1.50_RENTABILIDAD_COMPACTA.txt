@@ -1,0 +1,8 @@
+MI GARAJE · VERSIÓN 1.50
+
+- Corregido el solapamiento entre el nombre del vehículo y la etiqueta del coste completo por kilómetro en móvil.
+- La cabecera de cada vehículo usa columnas con espacio reservado para foto, nombre y coste €/km.
+- Los nombres largos se recortan visualmente con puntos suspensivos, sin tapar la cifra de €/km.
+- Tarjetas de rentabilidad más compactas: menor padding, separación y altura de métricas.
+- Se mantienen los seis indicadores, sus importes, los enlaces de detalle y la acción de abrir todos los gastos del vehículo.
+- Versión visible actualizada a 1.50 y caché del service worker renovada.

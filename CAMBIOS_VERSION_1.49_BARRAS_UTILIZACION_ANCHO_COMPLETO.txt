@@ -1,0 +1,12 @@
+MI GARAJE — VERSIÓN 1.49
+
+CAMBIO SOLICITADO
+Las barras de «Porcentaje de utilización por vehículo» se adaptan al ancho disponible y se muestran con mayor altura y etiquetas legibles en móvil.
+
+DETALLES
+- Cada barra se escala respecto al vehículo con mayor porcentaje del periodo, que ocupa el ancho completo.
+- Se conserva el porcentaje real y los kilómetros al lado de cada barra.
+- Las tarjetas de uso general, anual y mensual se muestran en una columna a ancho completo.
+- En pantallas estrechas, el porcentaje y los kilómetros pasan debajo de la barra para evitar comprimirla.
+- No se modifican las fórmulas de kilómetros ni los filtros de año y mes.
+- Se actualiza la versión visible y el nombre de caché del service worker.
